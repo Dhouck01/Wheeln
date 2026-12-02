@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import supabase from '../lib/supabase';
-import { useFeedStore } from '../store/feedStore';
+import { findPost, useFeedStore } from '../store/feedStore';
 import { FEED_PAGE_SIZE } from '../constants/theme';
 import { Comment, FeedMode, Post } from '../types';
 
@@ -27,11 +27,13 @@ async function fetchFriendIds(profileId: string): Promise<string[]> {
 }
 
 // One page of posts, newest first. `cursor` is the created_at of the last post
-// already on screen; we ask for posts older than that.
-async function fetchPostsPage(
+// already on screen; we ask for posts older than that. Give a `locationId` to get
+// only the check-ins at that place.
+export async function fetchPostsPage(
   profileId: string,
   mode: FeedMode,
-  cursor: string | null
+  cursor: string | null,
+  locationId?: string
 ): Promise<Post[]> {
   let query = supabase
     .from('posts')
@@ -41,6 +43,7 @@ async function fetchPostsPage(
     .limit(FEED_PAGE_SIZE);
 
   if (cursor) query = query.lt('created_at', cursor);
+  if (locationId) query = query.eq('location_id', locationId);
 
   if (mode === 'friends') {
     const friendIds = await fetchFriendIds(profileId);
@@ -67,8 +70,60 @@ async function fetchPostsPage(
   return rows.map((r) => ({ ...r, liked_by_me: likedIds.has(r.id) })) as Post[];
 }
 
+// Shared by every screen that shows posts, so a double tap cannot like twice
+const likesInFlight = new Set<string>();
+
+// Like or unlike. The screen updates instantly; if the database says no, we undo it.
+export function useToggleLike(profileId: string | undefined, setError: (message: string) => void) {
+  const updatePost = useFeedStore((s) => s.updatePost);
+
+  return useCallback(
+    async (postId: string) => {
+      if (!profileId || likesInFlight.has(postId)) return;
+      const post = findPost(postId);
+      if (!post) return;
+
+      likesInFlight.add(postId);
+      const wasLiked = post.liked_by_me;
+      updatePost(postId, {
+        liked_by_me: !wasLiked,
+        like_count: Math.max(post.like_count + (wasLiked ? -1 : 1), 0),
+      });
+
+      try {
+        if (wasLiked) {
+          const { error: dbError } = await supabase
+            .from('likes')
+            .delete()
+            .eq('user_id', profileId)
+            .eq('post_id', postId);
+          if (dbError) throw dbError;
+        } else {
+          const { error: dbError } = await supabase
+            .from('likes')
+            .insert({ user_id: profileId, post_id: postId });
+          // 23505 = "already liked" — the screen is already right, so ignore it
+          if (dbError && dbError.code !== '23505') throw dbError;
+        }
+      } catch {
+        const latest = findPost(postId);
+        if (latest) {
+          updatePost(postId, {
+            liked_by_me: wasLiked,
+            like_count: Math.max(latest.like_count + (wasLiked ? 1 : -1), 0),
+          });
+        }
+        setError('Could not update your like. Try again.');
+      } finally {
+        likesInFlight.delete(postId);
+      }
+    },
+    [profileId, updatePost, setError]
+  );
+}
+
 export function useFeed(profileId: string | undefined) {
-  const { posts, mode, setPosts, appendPosts, updatePost, setMode, clearFeed, reloadCount } =
+  const { posts, mode, setPosts, appendPosts, setMode, clearFeed, reloadCount } =
     useFeedStore();
   const [isLoading, setIsLoading] = useState(false); // first load of a feed
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -78,7 +133,6 @@ export function useFeed(profileId: string | undefined) {
 
   // Each load gets a number; if a newer load starts, older answers are ignored.
   const requestId = useRef(0);
-  const likesInFlight = useRef(new Set<string>());
 
   const loadFirstPage = useCallback(
     async (kind: 'initial' | 'refresh') => {
@@ -134,50 +188,7 @@ export function useFeed(profileId: string | undefined) {
 
   const refresh = useCallback(() => loadFirstPage('refresh'), [loadFirstPage]);
 
-  // Like or unlike. The screen updates instantly; if the database says no, we undo it.
-  const toggleLike = useCallback(
-    async (postId: string) => {
-      if (!profileId || likesInFlight.current.has(postId)) return;
-      const post = useFeedStore.getState().posts.find((p) => p.id === postId);
-      if (!post) return;
-
-      likesInFlight.current.add(postId);
-      const wasLiked = post.liked_by_me;
-      updatePost(postId, {
-        liked_by_me: !wasLiked,
-        like_count: Math.max(post.like_count + (wasLiked ? -1 : 1), 0),
-      });
-
-      try {
-        if (wasLiked) {
-          const { error: dbError } = await supabase
-            .from('likes')
-            .delete()
-            .eq('user_id', profileId)
-            .eq('post_id', postId);
-          if (dbError) throw dbError;
-        } else {
-          const { error: dbError } = await supabase
-            .from('likes')
-            .insert({ user_id: profileId, post_id: postId });
-          // 23505 = "already liked" — the screen is already right, so ignore it
-          if (dbError && dbError.code !== '23505') throw dbError;
-        }
-      } catch {
-        const latest = useFeedStore.getState().posts.find((p) => p.id === postId);
-        if (latest) {
-          updatePost(postId, {
-            liked_by_me: wasLiked,
-            like_count: Math.max(latest.like_count + (wasLiked ? 1 : -1), 0),
-          });
-        }
-        setError('Could not update your like. Try again.');
-      } finally {
-        likesInFlight.current.delete(postId);
-      }
-    },
-    [profileId, updatePost]
-  );
+  const toggleLike = useToggleLike(profileId, setError);
 
   return {
     posts,
@@ -238,7 +249,7 @@ export function useComments(postId: string | null, profileId: string | undefined
         .single();
       if (dbError) throw dbError;
       setComments((prev) => [...prev, data as unknown as Comment]);
-      const post = useFeedStore.getState().posts.find((p) => p.id === postId);
+      const post = findPost(postId);
       if (post) updatePost(postId, { comment_count: post.comment_count + 1 });
       return true;
     } catch (e: any) {

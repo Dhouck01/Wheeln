@@ -4,6 +4,11 @@ import { FeedMode, Post } from '../types';
 interface FeedState {
   posts: Post[];
   mode: FeedMode;
+  // Check-ins on the open place page. Kept here so a like or comment shows on
+  // both that page and the Feed.
+  placePosts: Post[];
+  setPlacePosts: (posts: Post[]) => void;
+  appendPlacePosts: (posts: Post[]) => void;
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   updatePost: (postId: string, changes: Partial<Post>) => void;
@@ -14,20 +19,31 @@ interface FeedState {
   requestReload: () => void;
 }
 
+// Adds a page of posts, skipping anything already in the list
+function addNew(list: Post[], more: Post[]): Post[] {
+  const seen = new Set(list.map((p) => p.id));
+  return [...list, ...more.filter((p) => !seen.has(p.id))];
+}
+
+// A loaded post, wherever it is. The place page's copy is the newer one.
+export function findPost(postId: string): Post | undefined {
+  const { posts, placePosts } = useFeedStore.getState();
+  return placePosts.find((p) => p.id === postId) ?? posts.find((p) => p.id === postId);
+}
+
 export const useFeedStore = create<FeedState>()((set) => ({
   posts: [],
   mode: 'community',
+  placePosts: [],
+  setPlacePosts: (placePosts) => set({ placePosts }),
+  appendPlacePosts: (more) => set((state) => ({ placePosts: addNew(state.placePosts, more) })),
   setPosts: (posts) => set({ posts }),
-  appendPosts: (more) =>
-    set((state) => {
-      // Skip anything already in the list (protects against duplicates)
-      const seen = new Set(state.posts.map((p) => p.id));
-      return { posts: [...state.posts, ...more.filter((p) => !seen.has(p.id))] };
-    }),
+  appendPosts: (more) => set((state) => ({ posts: addNew(state.posts, more) })),
   updatePost: (postId, changes) =>
-    set((state) => ({
-      posts: state.posts.map((p) => (p.id === postId ? { ...p, ...changes } : p)),
-    })),
+    set((state) => {
+      const apply = (p: Post) => (p.id === postId ? { ...p, ...changes } : p);
+      return { posts: state.posts.map(apply), placePosts: state.placePosts.map(apply) };
+    }),
   setMode: (mode) => set({ mode }),
   clearFeed: () => set({ posts: [] }),
   reloadCount: 0,

@@ -14,7 +14,7 @@ interface Props {
   disabled?: boolean; // true while the check-in is being posted
 }
 
-function statsLine(course: Course): string {
+export function statsLine(course: Course): string {
   if (course.total_checkins < TRAIL_STATS_MIN_RIDES) return 'New';
   return (
     `★ ${Number(course.avg_rating).toFixed(1)} · ` +

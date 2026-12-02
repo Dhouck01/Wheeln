@@ -9,10 +9,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LocationCard } from '../components/LocationCard';
 import { useRankings } from '../hooks/useRankings';
 import { RANKINGS_MIN_CHECKINS, colors } from '../constants/theme';
-import { RankingKind } from '../types';
+import { RankingKind, RootStackParamList } from '../types';
 
 const TABS: { kind: RankingKind; label: string }[] = [
   { kind: 'rating', label: 'Top Rated' },
@@ -21,6 +23,7 @@ const TABS: { kind: RankingKind; label: string }[] = [
 ];
 
 export function RankingsScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [kind, setKind] = useState<RankingKind>('rating');
   const { locations, isLoading, isRefreshing, error, refresh } = useRankings(kind);
 
@@ -59,7 +62,13 @@ export function RankingsScreen() {
         <FlatList
           data={locations}
           keyExtractor={(l) => l.id}
-          renderItem={({ item, index }) => <LocationCard location={item} rank={index + 1} />}
+          renderItem={({ item, index }) => (
+            <LocationCard
+              location={item}
+              rank={index + 1}
+              onPress={() => navigation.navigate('LocationDetail', { locationId: item.id })}
+            />
+          )}
           contentContainerStyle={styles.list}
           refreshControl={
             <RefreshControl

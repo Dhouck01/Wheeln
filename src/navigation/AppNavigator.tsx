@@ -5,6 +5,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
 import { AuthScreen } from '../screens/AuthScreen';
 import { BadgesScreen } from '../screens/BadgesScreen';
+import { LocationDetailScreen } from '../screens/LocationDetailScreen';
 import { TabNavigator } from './TabNavigator';
 import { colors } from '../constants/theme';
 import { RootStackParamList } from '../types';
@@ -36,6 +37,7 @@ export function AppNavigator() {
         >
           <Stack.Screen name="Tabs" component={TabNavigator} options={{ headerShown: false }} />
           <Stack.Screen name="Badges" component={BadgesScreen} options={{ title: 'Badges' }} />
+          <Stack.Screen name="LocationDetail" component={LocationDetailScreen} options={{ title: 'Place' }} />
         </Stack.Navigator>
       ) : (
         <AuthScreen />

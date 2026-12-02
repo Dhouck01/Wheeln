@@ -9,12 +9,14 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { PostCard } from '../components/PostCard';
 import { CommentSheet } from '../components/CommentSheet';
 import { useFeed } from '../hooks/useFeed';
 import { useProfile } from '../hooks/useProfile';
 import { colors } from '../constants/theme';
-import { FeedMode } from '../types';
+import { FeedMode, RootStackParamList } from '../types';
 
 const TABS: { mode: FeedMode; label: string }[] = [
   { mode: 'friends', label: 'Friends' },
@@ -22,6 +24,7 @@ const TABS: { mode: FeedMode; label: string }[] = [
 ];
 
 export function FeedScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile, error: profileError } = useProfile();
   const {
     posts,
@@ -88,7 +91,12 @@ export function FeedScreen() {
           data={posts}
           keyExtractor={(p) => p.id}
           renderItem={({ item }) => (
-            <PostCard post={item} onToggleLike={toggleLike} onOpenComments={setCommentPostId} />
+            <PostCard
+              post={item}
+              onToggleLike={toggleLike}
+              onOpenComments={setCommentPostId}
+              onOpenLocation={(locationId) => navigation.navigate('LocationDetail', { locationId })}
+            />
           )}
           contentContainerStyle={styles.list}
           onEndReached={loadMore}

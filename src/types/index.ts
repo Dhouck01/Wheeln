@@ -42,6 +42,21 @@ export interface LocationSummary {
   state?: string | null;
 }
 
+// A row of the `locations` table, as shown on the place page
+export interface PlaceDetail {
+  id: string;
+  name: string;
+  type: LocationType;
+  description: string | null;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  website: string | null;
+  avg_rating: number;
+  avg_difficulty: number;
+  total_checkins: number;
+}
+
 // A row of the `posts` table, joined with its user and location
 export interface Post {
   id: string;
@@ -174,4 +189,5 @@ export interface TrailRating {
 export type RootStackParamList = {
   Tabs: undefined;
   Badges: undefined;
+  LocationDetail: { locationId: string };
 };

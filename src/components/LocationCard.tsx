@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { LOCATION_TYPE_LABELS } from '../constants/locationTypes';
 import { colors } from '../constants/theme';
 import { RankedLocation } from '../types';
@@ -7,15 +7,16 @@ import { RankedLocation } from '../types';
 interface Props {
   location: RankedLocation;
   rank: number; // 1 = first place
+  onPress: () => void;
 }
 
 // One row in the rankings list
-export function LocationCard({ location, rank }: Props) {
+export function LocationCard({ location, rank, onPress }: Props) {
   const place = [location.city, location.state].filter(Boolean).join(', ');
   const count = location.total_checkins;
 
   return (
-    <View style={styles.card}>
+    <TouchableOpacity style={styles.card} onPress={onPress}>
       <Text style={[styles.rank, rank <= 3 && styles.rankTop]}>{rank}</Text>
 
       {location.cover_photo_url ? (
@@ -50,7 +51,7 @@ export function LocationCard({ location, rank }: Props) {
           {count} check-in{count === 1 ? '' : 's'}
         </Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 

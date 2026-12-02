@@ -10,6 +10,8 @@ interface Props {
   post: Post;
   onToggleLike: (postId: string) => void;
   onOpenComments: (postId: string) => void;
+  // Left out on the place page, where the name is not a link
+  onOpenLocation?: (locationId: string) => void;
 }
 
 // "Sand Mountain, Lone Mountain +2 more", or '' when there are no trails to show
@@ -22,7 +24,7 @@ function trailLine(post: Post): string {
   return names.slice(0, 2).join(', ') + (extra > 0 ? ` +${extra} more` : '');
 }
 
-export function PostCard({ post, onToggleLike, onOpenComments }: Props) {
+export function PostCard({ post, onToggleLike, onOpenComments, onOpenLocation }: Props) {
   const name = post.users?.username ?? 'unknown';
   const initial = name.charAt(0).toUpperCase();
   const trails = trailLine(post);
@@ -39,8 +41,15 @@ export function PostCard({ post, onToggleLike, onOpenComments }: Props) {
         )}
         <View style={styles.headerText}>
           <Text style={styles.username}>@{name}</Text>
-          {/* Location name is not tappable yet: the location screen comes later */}
-          <Text style={styles.location} numberOfLines={1}>
+          <Text
+            style={[styles.location, onOpenLocation && post.locations && styles.locationLink]}
+            numberOfLines={1}
+            onPress={
+              onOpenLocation && post.locations
+                ? () => onOpenLocation(post.locations!.id)
+                : undefined
+            }
+          >
             {post.locations?.name ?? 'Unknown location'}
           </Text>
           {trails !== '' && (
@@ -111,6 +120,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, marginLeft: 10, marginRight: 8 },
   username: { color: colors.text, fontSize: 15, fontWeight: '700' },
   location: { color: colors.textMuted, fontSize: 13, marginTop: 1 },
+  locationLink: { color: colors.text, fontWeight: '700', textDecorationLine: 'underline' },
   trails: { color: colors.accent, fontSize: 12, marginTop: 2 },
   typeBadge: {
     borderColor: colors.accent,

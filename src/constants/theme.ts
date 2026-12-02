@@ -21,4 +21,5 @@ export const MAX_COMMENT_LENGTH = 300; // matches the database limit
 export const MAX_TRAILS_PER_CHECKIN = 10; // matches the create_checkin database function
 export const MIN_TRAIL_NAME_LENGTH = 2; // matches the database limit
 export const MAX_TRAIL_NAME_LENGTH = 60; // matches the database limit
+export const PLACE_TRAILS_PREVIEW = 10; // trails shown on a place page before "Show all"
 export const TRAIL_STATS_MIN_RIDES = 3; // a trail shows "New" until it has this many rides
