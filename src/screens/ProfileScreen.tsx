@@ -5,6 +5,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../hooks/useAuth';
 import { useBadgeCount } from '../hooks/useBadges';
+import { useFriendRequestCount } from '../hooks/useFriends';
+import { useProfile } from '../hooks/useProfile';
 import { colors } from '../constants/theme';
 import { RootStackParamList } from '../types';
 
@@ -12,6 +14,8 @@ export function ProfileScreen() {
   const { user, signOut } = useAuth();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { count, reload } = useBadgeCount();
+  const { profile } = useProfile();
+  const requestCount = useFriendRequestCount(profile?.id);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState('');
 
@@ -38,6 +42,19 @@ export function ProfileScreen() {
       <Text style={styles.title}>Profile</Text>
       <Text style={styles.label}>Signed in as</Text>
       <Text style={styles.email}>{user?.email}</Text>
+
+      <TouchableOpacity
+        style={[styles.badgesRow, styles.friendsRow]}
+        onPress={() => navigation.navigate('Friends')}
+        accessibilityLabel="Open friends"
+      >
+        <Ionicons name="people" size={22} color={colors.accent} />
+        <Text style={styles.badgesLabel}>Friends</Text>
+        <Text style={styles.requests}>
+          {requestCount === 0 ? '' : `${requestCount} request${requestCount === 1 ? '' : 's'}`}
+        </Text>
+        <Text style={styles.badgesChevron}>›</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.badgesRow}
@@ -88,6 +105,8 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginBottom: 24,
   },
+  friendsRow: { marginBottom: 8 },
+  requests: { color: colors.accent, fontSize: 14, fontWeight: '700' },
   badgesLabel: { color: colors.text, fontSize: 16, fontWeight: '700', marginLeft: 12, flex: 1 },
   badgesCount: { color: colors.textMuted, fontSize: 14 },
   badgesChevron: { color: colors.inactive, fontSize: 24, marginLeft: 8 },

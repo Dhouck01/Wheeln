@@ -70,6 +70,14 @@ export interface PlaceResult {
 
 export type PlaceTypeFilter = 'all' | 'road' | 'offroad' | 'drag';
 
+// A row of the `friends` table, seen from the signed-in person's side
+export interface FriendRecord {
+  id: string;
+  status: 'pending' | 'accepted' | 'declined';
+  sentByMe: boolean; // true if you are the requester
+  person: UserSummary; // the other person
+}
+
 // A row of the `posts` table, joined with its user and location
 export interface Post {
   id: string;
@@ -202,5 +210,6 @@ export interface TrailRating {
 export type RootStackParamList = {
   Tabs: undefined;
   Badges: undefined;
+  Friends: undefined;
   LocationDetail: { locationId: string };
 };
