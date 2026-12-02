@@ -10,6 +10,13 @@ interface Props {
   onSelect: (location: LocationSummary | null) => void;
 }
 
+// "Off-road Park · Oliver Springs, TN" so places with similar names can be told apart
+function detailLine(location: LocationSummary): string {
+  const where = [location.city, location.state].filter(Boolean).join(', ');
+  const kind = LOCATION_TYPE_LABELS[location.type];
+  return where ? `${kind} · ${where}` : kind;
+}
+
 // Search box plus a short list of matching places. Once one is chosen it shows as a card.
 export function LocationPicker({ selected, onSelect }: Props) {
   const [search, setSearch] = useState('');
@@ -22,7 +29,7 @@ export function LocationPicker({ selected, onSelect }: Props) {
           <Text style={styles.name} numberOfLines={1}>
             {selected.name}
           </Text>
-          <Text style={styles.type}>{LOCATION_TYPE_LABELS[selected.type]}</Text>
+          <Text style={styles.type}>{detailLine(selected)}</Text>
         </View>
         <TouchableOpacity onPress={() => onSelect(null)}>
           <Text style={styles.change}>Change</Text>
@@ -53,7 +60,7 @@ export function LocationPicker({ selected, onSelect }: Props) {
             <Text style={styles.name} numberOfLines={1}>
               {loc.name}
             </Text>
-            <Text style={styles.type}>{LOCATION_TYPE_LABELS[loc.type]}</Text>
+            <Text style={styles.type}>{detailLine(loc)}</Text>
           </TouchableOpacity>
         ))
       )}

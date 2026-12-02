@@ -37,6 +37,9 @@ export interface LocationSummary {
   id: string;
   name: string;
   type: LocationType;
+  // Only loaded by place search
+  city?: string | null;
+  state?: string | null;
 }
 
 // A row of the `posts` table, joined with its user and location

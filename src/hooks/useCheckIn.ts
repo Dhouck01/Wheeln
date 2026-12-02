@@ -24,7 +24,7 @@ export function useLocationSearch(search: string) {
     const timer = setTimeout(async () => {
       // Strip characters that have a special meaning in the search filter
       const cleaned = search.trim().replace(/[%_,()\\]/g, ' ');
-      let query = supabase.from('locations').select('id, name, type').limit(20);
+      let query = supabase.from('locations').select('id, name, type, city, state').limit(20);
       if (cleaned !== '') query = query.ilike('name', `%${cleaned}%`);
       query = query.order('total_checkins', { ascending: false }).order('name', { ascending: true });
       const { data, error: dbError } = await query;
