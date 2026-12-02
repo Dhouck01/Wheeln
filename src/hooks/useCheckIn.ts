@@ -5,7 +5,7 @@ import supabase from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 import { useFeedStore } from '../store/feedStore';
 import { CHECKIN_PHOTO_WIDTH, MAX_POST_MESSAGE_LENGTH } from '../constants/theme';
-import { LocationSummary } from '../types';
+import { LocationSummary, TrailRating } from '../types';
 
 const PHOTO_BUCKET = 'post-photos';
 
@@ -96,6 +96,7 @@ export function useCheckIn(profileId: string | undefined) {
     message: string;
     stars: number;
     difficulty: number;
+    trails: TrailRating[];
   }): Promise<boolean> {
     if (isPosting) return false;
     if (!profileId || !authId) {
@@ -112,6 +113,10 @@ export function useCheckIn(profileId: string | undefined) {
     }
     if (input.stars < 1 || input.difficulty < 1) {
       setError('Rate both how much you liked it and how hard it was.');
+      return false;
+    }
+    if (input.trails.some((t) => t.stars < 1 || t.difficulty < 1)) {
+      setError('Give each ticked trail both stars and difficulty, or untick it.');
       return false;
     }
     const message = input.message.trim();
@@ -139,16 +144,27 @@ export function useCheckIn(profileId: string | undefined) {
       if (uploadError) throw uploadError;
       const { data: urlData } = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path);
 
-      // 3. Save the post
-      const { error: postError } = await supabase.from('posts').insert({
-        user_id: profileId,
-        location_id: input.location.id,
-        photo_url: urlData.publicUrl,
-        message: message === '' ? null : message,
-        star_rating: input.stars,
-        difficulty_rating: input.difficulty,
+      // 3. Save the post and its trails together (all or nothing). The database
+      // works out who is posting from the login.
+      const { error: postError } = await supabase.rpc('create_checkin', {
+        p_location_id: input.location.id,
+        p_photo_url: urlData.publicUrl,
+        p_message: message,
+        p_star_rating: input.stars,
+        p_difficulty_rating: input.difficulty,
+        p_trails: input.trails.map((t) => ({
+          course_id: t.courseId,
+          star_rating: t.stars,
+          difficulty_rating: t.difficulty,
+        })),
       });
-      if (postError) throw postError;
+      if (postError) {
+        // The database's wording for a trail it will not accept is not readable
+        if (postError.message.includes('row-level security') && input.trails.length > 0) {
+          throw new Error('One of those trails cannot be added to this check-in. Untick it and try again.');
+        }
+        throw postError;
+      }
 
       setPhoto(null);
       requestReload(); // the Feed reloads so the new post shows at the top

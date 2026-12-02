@@ -18,3 +18,7 @@ export const RANKINGS_LIMIT = 50;
 export const CHECKIN_PHOTO_WIDTH = 1080; // check-in photos are shrunk to this width before upload
 export const MAX_POST_MESSAGE_LENGTH = 500;
 export const MAX_COMMENT_LENGTH = 300; // matches the database limit
+export const MAX_TRAILS_PER_CHECKIN = 10; // matches the create_checkin database function
+export const MIN_TRAIL_NAME_LENGTH = 2; // matches the database limit
+export const MAX_TRAIL_NAME_LENGTH = 60; // matches the database limit
+export const TRAIL_STATS_MIN_RIDES = 3; // a trail shows "New" until it has this many rides

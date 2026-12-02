@@ -15,10 +15,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { LocationPicker } from '../components/LocationPicker';
 import { RatingInput } from '../components/RatingInput';
+import { TrailPicker } from '../components/TrailPicker';
 import { useCheckIn } from '../hooks/useCheckIn';
 import { useProfile } from '../hooks/useProfile';
 import { MAX_POST_MESSAGE_LENGTH, colors } from '../constants/theme';
-import { LocationSummary } from '../types';
+import { LocationSummary, TrailRating } from '../types';
 
 export function CheckInScreen() {
   const navigation = useNavigation<any>();
@@ -29,12 +30,20 @@ export function CheckInScreen() {
   const [message, setMessage] = useState('');
   const [stars, setStars] = useState(0);
   const [difficulty, setDifficulty] = useState(0);
+  const [trails, setTrails] = useState<TrailRating[]>([]);
+
+  // Trails belong to one place, so changing the place clears them
+  function handleSelectLocation(next: LocationSummary | null) {
+    setLocation(next);
+    setTrails([]);
+  }
 
   async function handlePost() {
-    const ok = await submit({ location, message, stars, difficulty });
+    const ok = await submit({ location, message, stars, difficulty, trails });
     if (ok) {
       // Clear the form, then show the Feed with the new post at the top
       setLocation(null);
+      setTrails([]);
       setMessage('');
       setStars(0);
       setDifficulty(0);
@@ -54,7 +63,20 @@ export function CheckInScreen() {
           <Text style={styles.pageTitle}>Check In</Text>
 
           <Text style={styles.sectionTitle}>1. Where are you?</Text>
-          <LocationPicker selected={location} onSelect={setLocation} />
+          <LocationPicker selected={location} onSelect={handleSelectLocation} />
+
+          {location && (
+            <View>
+              <Text style={styles.sectionTitle}>Which trails did you ride? (optional)</Text>
+              <TrailPicker
+                key={location.id}
+                locationId={location.id}
+                selected={trails}
+                onChange={setTrails}
+                disabled={isPosting}
+              />
+            </View>
+          )}
 
           <Text style={styles.sectionTitle}>2. Add a photo</Text>
           {photo ? (

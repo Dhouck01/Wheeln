@@ -137,6 +137,24 @@ export interface SpecialBadge {
   earnedAt: string;
 }
 
+// A row of the `courses` table: a trail or course inside a place
+export interface Course {
+  id: string;
+  location_id: string;
+  name: string;
+  status: 'pending' | 'approved' | 'removed';
+  avg_rating: number;
+  avg_difficulty: number;
+  total_checkins: number;
+}
+
+// A trail picked on the Check In screen, with the rider's ratings (0 = not rated yet)
+export interface TrailRating {
+  courseId: string;
+  stars: number;
+  difficulty: number;
+}
+
 // The screens that sit on top of the tabs
 export type RootStackParamList = {
   Tabs: undefined;
