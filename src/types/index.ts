@@ -54,6 +54,8 @@ export interface Post {
   users: UserSummary | null;
   // null if the location is missing or not approved (hidden by database rules)
   locations: LocationSummary | null;
+  // Trails ridden. `courses` is null if you are not allowed to see that trail
+  post_courses: { courses: { name: string } | null }[];
   // Not a database column: filled in by the app for the signed-in user
   liked_by_me: boolean;
 }
@@ -135,6 +137,16 @@ export interface SpecialBadge {
   name: string;
   description: string;
   earnedAt: string;
+}
+
+// A badge a check-in has just earned, shown in the popup
+export interface NewBadge {
+  id: string;
+  name: string;
+  description: string;
+  ladderSlug: string | null; // null for one-off badges
+  tier: number | null;
+  totalSteps: number; // steps on its ladder, used to pick the color
 }
 
 // A row of the `courses` table: a trail or course inside a place

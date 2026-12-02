@@ -5,7 +5,8 @@ import supabase from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 import { useFeedStore } from '../store/feedStore';
 import { CHECKIN_PHOTO_WIDTH, MAX_POST_MESSAGE_LENGTH } from '../constants/theme';
-import { LocationSummary, TrailRating } from '../types';
+import { fetchBadgesForPost } from './useBadges';
+import { LocationSummary, NewBadge, TrailRating } from '../types';
 
 const PHOTO_BUCKET = 'post-photos';
 
@@ -90,39 +91,40 @@ export function useCheckIn(profileId: string | undefined) {
     setPhoto(null);
   }
 
-  // Returns true when the check-in was saved
+  // Returns null if nothing was saved. When saved, returns the badges the
+  // check-in earned (often an empty list).
   async function submit(input: {
     location: LocationSummary | null;
     message: string;
     stars: number;
     difficulty: number;
     trails: TrailRating[];
-  }): Promise<boolean> {
-    if (isPosting) return false;
+  }): Promise<NewBadge[] | null> {
+    if (isPosting) return null;
     if (!profileId || !authId) {
       setError('Your profile has not loaded yet. Try again in a moment.');
-      return false;
+      return null;
     }
     if (!input.location) {
       setError('Pick a place first.');
-      return false;
+      return null;
     }
     if (!photo) {
       setError('Add a photo first.');
-      return false;
+      return null;
     }
     if (input.stars < 1 || input.difficulty < 1) {
       setError('Rate both how much you liked it and how hard it was.');
-      return false;
+      return null;
     }
     if (input.trails.some((t) => t.stars < 1 || t.difficulty < 1)) {
       setError('Give each ticked trail both stars and difficulty, or untick it.');
-      return false;
+      return null;
     }
     const message = input.message.trim();
     if (message.length > MAX_POST_MESSAGE_LENGTH) {
       setError(`Keep your message under ${MAX_POST_MESSAGE_LENGTH} characters.`);
-      return false;
+      return null;
     }
 
     setIsPosting(true);
@@ -146,7 +148,7 @@ export function useCheckIn(profileId: string | undefined) {
 
       // 3. Save the post and its trails together (all or nothing). The database
       // works out who is posting from the login.
-      const { error: postError } = await supabase.rpc('create_checkin', {
+      const { data: postId, error: postError } = await supabase.rpc('create_checkin', {
         p_location_id: input.location.id,
         p_photo_url: urlData.publicUrl,
         p_message: message,
@@ -166,12 +168,15 @@ export function useCheckIn(profileId: string | undefined) {
         throw postError;
       }
 
+      // 4. See what it earned (never fails the check-in)
+      const badges = await fetchBadgesForPost(postId as string);
+
       setPhoto(null);
       requestReload(); // the Feed reloads so the new post shows at the top
-      return true;
+      return badges;
     } catch (e: any) {
       setError(e?.message ?? 'Could not post your check-in. Try again.');
-      return false;
+      return null;
     } finally {
       setIsPosting(false);
     }

@@ -7,8 +7,49 @@ import {
   EarnedBadge,
   LadderStatus,
   LadderStep,
+  NewBadge,
   SpecialBadge,
 } from '../types';
+
+// The badges the database awarded for one check-in. Returns an empty list if
+// they cannot be looked up: the check-in is saved either way.
+export async function fetchBadgesForPost(postId: string): Promise<NewBadge[]> {
+  try {
+    const { data, error } = await supabase
+      .from('user_badges')
+      .select('badge_definitions(id, name, description, tier, ladder_id, badge_ladders(slug))')
+      .eq('post_id', postId);
+    if (error) return [];
+    const defs = ((data ?? []) as any[]).map((row) => row.badge_definitions).filter(Boolean);
+    if (defs.length === 0) return [];
+
+    // How many steps each of those ladders has (decides bronze, silver, ...)
+    const ladderIds = [...new Set(defs.map((d) => d.ladder_id).filter(Boolean))];
+    const totals = new Map<string, number>();
+    if (ladderIds.length > 0) {
+      const { data: steps } = await supabase
+        .from('badge_definitions')
+        .select('ladder_id, tier')
+        .in('ladder_id', ladderIds);
+      for (const step of (steps ?? []) as any[]) {
+        totals.set(step.ladder_id, Math.max(totals.get(step.ladder_id) ?? 0, step.tier));
+      }
+    }
+
+    return defs
+      .map((d) => ({
+        id: d.id,
+        name: d.name,
+        description: d.description,
+        ladderSlug: d.badge_ladders?.slug ?? null,
+        tier: d.tier,
+        totalSteps: totals.get(d.ladder_id) ?? d.tier ?? 1,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  } catch {
+    return [];
+  }
+}
 
 interface ProgressRow {
   ladder_slug: string;

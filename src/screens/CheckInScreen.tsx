@@ -13,13 +13,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { BadgeEarnedSheet } from '../components/BadgeEarnedSheet';
 import { LocationPicker } from '../components/LocationPicker';
 import { RatingInput } from '../components/RatingInput';
 import { TrailPicker } from '../components/TrailPicker';
 import { useCheckIn } from '../hooks/useCheckIn';
 import { useProfile } from '../hooks/useProfile';
 import { MAX_POST_MESSAGE_LENGTH, colors } from '../constants/theme';
-import { LocationSummary, TrailRating } from '../types';
+import { LocationSummary, NewBadge, TrailRating } from '../types';
 
 export function CheckInScreen() {
   const navigation = useNavigation<any>();
@@ -32,6 +33,8 @@ export function CheckInScreen() {
   const [difficulty, setDifficulty] = useState(0);
   const [trails, setTrails] = useState<TrailRating[]>([]);
 
+  const [newBadges, setNewBadges] = useState<NewBadge[]>([]);
+
   // Trails belong to one place, so changing the place clears them
   function handleSelectLocation(next: LocationSummary | null) {
     setLocation(next);
@@ -39,16 +42,21 @@ export function CheckInScreen() {
   }
 
   async function handlePost() {
-    const ok = await submit({ location, message, stars, difficulty, trails });
-    if (ok) {
-      // Clear the form, then show the Feed with the new post at the top
-      setLocation(null);
-      setTrails([]);
-      setMessage('');
-      setStars(0);
-      setDifficulty(0);
-      navigation.navigate('Feed');
-    }
+    const badges = await submit({ location, message, stars, difficulty, trails });
+    if (badges === null) return; // not saved; the error is on screen
+    // Clear the form, then show any new badges, then the Feed
+    setLocation(null);
+    setTrails([]);
+    setMessage('');
+    setStars(0);
+    setDifficulty(0);
+    if (badges.length > 0) setNewBadges(badges);
+    else navigation.navigate('Feed');
+  }
+
+  function closeBadges() {
+    setNewBadges([]);
+    navigation.navigate('Feed');
   }
 
   const shownError = profileError || error;
@@ -140,6 +148,7 @@ export function CheckInScreen() {
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
+      <BadgeEarnedSheet badges={newBadges} onContinue={closeBadges} />
     </SafeAreaView>
   );
 }

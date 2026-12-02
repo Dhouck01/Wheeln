@@ -12,9 +12,20 @@ interface Props {
   onOpenComments: (postId: string) => void;
 }
 
+// "Sand Mountain, Lone Mountain +2 more", or '' when there are no trails to show
+function trailLine(post: Post): string {
+  const names = (post.post_courses ?? [])
+    .map((t) => t.courses?.name)
+    .filter((n): n is string => !!n)
+    .sort((a, b) => a.localeCompare(b));
+  const extra = names.length - 2;
+  return names.slice(0, 2).join(', ') + (extra > 0 ? ` +${extra} more` : '');
+}
+
 export function PostCard({ post, onToggleLike, onOpenComments }: Props) {
   const name = post.users?.username ?? 'unknown';
   const initial = name.charAt(0).toUpperCase();
+  const trails = trailLine(post);
 
   return (
     <View style={styles.card}>
@@ -32,6 +43,11 @@ export function PostCard({ post, onToggleLike, onOpenComments }: Props) {
           <Text style={styles.location} numberOfLines={1}>
             {post.locations?.name ?? 'Unknown location'}
           </Text>
+          {trails !== '' && (
+            <Text style={styles.trails} numberOfLines={2}>
+              {trails}
+            </Text>
+          )}
         </View>
         {post.locations && (
           <View style={styles.typeBadge}>
@@ -95,6 +111,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, marginLeft: 10, marginRight: 8 },
   username: { color: colors.text, fontSize: 15, fontWeight: '700' },
   location: { color: colors.textMuted, fontSize: 13, marginTop: 1 },
+  trails: { color: colors.accent, fontSize: 12, marginTop: 2 },
   typeBadge: {
     borderColor: colors.accent,
     borderWidth: 1,
