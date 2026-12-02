@@ -57,6 +57,19 @@ export interface PlaceDetail {
   total_checkins: number;
 }
 
+// A place in the Search results (columns of the `locations` table)
+export interface PlaceResult {
+  id: string;
+  name: string;
+  type: LocationType;
+  city: string | null;
+  state: string | null;
+  avg_rating: number;
+  total_checkins: number;
+}
+
+export type PlaceTypeFilter = 'all' | 'road' | 'offroad' | 'drag';
+
 // A row of the `posts` table, joined with its user and location
 export interface Post {
   id: string;

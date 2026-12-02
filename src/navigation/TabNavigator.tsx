@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { FeedScreen } from '../screens/FeedScreen';
 import { RankingsScreen } from '../screens/RankingsScreen';
+import { SearchScreen } from '../screens/SearchScreen';
 import { CheckInScreen } from '../screens/CheckInScreen';
 import { colors, TAB_BAR_HEIGHT } from '../constants/theme';
 
@@ -34,6 +35,11 @@ export function TabNavigator() {
       }}
     >
       <Tab.Screen name="Feed" component={FeedScreen} options={{ tabBarIcon: tabIcon('home', 'home-outline') }} />
+      <Tab.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ tabBarIcon: tabIcon('search', 'search-outline') }}
+      />
       <Tab.Screen
         name="CheckIn"
         component={CheckInScreen}
