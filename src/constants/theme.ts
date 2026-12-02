@@ -23,4 +23,7 @@ export const MIN_TRAIL_NAME_LENGTH = 2; // matches the database limit
 export const MAX_TRAIL_NAME_LENGTH = 60; // matches the database limit
 export const PLACE_TRAILS_PREVIEW = 10; // trails shown on a place page before "Show all"
 export const MIN_PEOPLE_SEARCH_LENGTH = 2; // letters typed before searching for people
+export const MAX_DISPLAY_NAME_LENGTH = 40; // limit set by the app only
+export const MAX_BIO_LENGTH = 200; // matches the database limit
+export const AVATAR_WIDTH = 400; // profile photos are shrunk to this width before upload
 export const TRAIL_STATS_MIN_RIDES = 3; // a trail shows "New" until it has this many rides

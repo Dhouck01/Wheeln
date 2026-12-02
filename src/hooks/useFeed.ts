@@ -28,12 +28,13 @@ async function fetchFriendIds(profileId: string): Promise<string[]> {
 
 // One page of posts, newest first. `cursor` is the created_at of the last post
 // already on screen; we ask for posts older than that. Give a `locationId` to get
-// only the check-ins at that place.
+// only the check-ins at that place, or an `authorId` for one person's check-ins.
 export async function fetchPostsPage(
   profileId: string,
   mode: FeedMode,
   cursor: string | null,
-  locationId?: string
+  locationId?: string,
+  authorId?: string
 ): Promise<Post[]> {
   let query = supabase
     .from('posts')
@@ -44,6 +45,7 @@ export async function fetchPostsPage(
 
   if (cursor) query = query.lt('created_at', cursor);
   if (locationId) query = query.eq('location_id', locationId);
+  if (authorId) query = query.eq('user_id', authorId);
 
   if (mode === 'friends') {
     const friendIds = await fetchFriendIds(profileId);

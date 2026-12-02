@@ -24,6 +24,17 @@ export interface UserProfile {
   avatar_url: string | null;
 }
 
+// Your own profile as shown on the Profile tab
+export interface MyProfile {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+  bio: string | null;
+  total_checkins: number;
+  created_at: string;
+}
+
 // The small slice of a user shown on a post or comment
 export interface UserSummary {
   id: string;
@@ -211,5 +222,6 @@ export type RootStackParamList = {
   Tabs: undefined;
   Badges: undefined;
   Friends: undefined;
+  EditProfile: undefined;
   LocationDetail: { locationId: string };
 };

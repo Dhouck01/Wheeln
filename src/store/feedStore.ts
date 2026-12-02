@@ -9,6 +9,10 @@ interface FeedState {
   placePosts: Post[];
   setPlacePosts: (posts: Post[]) => void;
   appendPlacePosts: (posts: Post[]) => void;
+  // Your own check-ins on the Profile tab, kept here for the same reason
+  myPosts: Post[];
+  setMyPosts: (posts: Post[]) => void;
+  appendMyPosts: (posts: Post[]) => void;
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   updatePost: (postId: string, changes: Partial<Post>) => void;
@@ -27,8 +31,9 @@ function addNew(list: Post[], more: Post[]): Post[] {
 
 // A loaded post, wherever it is. The place page's copy is the newer one.
 export function findPost(postId: string): Post | undefined {
-  const { posts, placePosts } = useFeedStore.getState();
-  return placePosts.find((p) => p.id === postId) ?? posts.find((p) => p.id === postId);
+  const { posts, placePosts, myPosts } = useFeedStore.getState();
+  const match = (p: Post) => p.id === postId;
+  return placePosts.find(match) ?? myPosts.find(match) ?? posts.find(match);
 }
 
 export const useFeedStore = create<FeedState>()((set) => ({
@@ -37,12 +42,19 @@ export const useFeedStore = create<FeedState>()((set) => ({
   placePosts: [],
   setPlacePosts: (placePosts) => set({ placePosts }),
   appendPlacePosts: (more) => set((state) => ({ placePosts: addNew(state.placePosts, more) })),
+  myPosts: [],
+  setMyPosts: (myPosts) => set({ myPosts }),
+  appendMyPosts: (more) => set((state) => ({ myPosts: addNew(state.myPosts, more) })),
   setPosts: (posts) => set({ posts }),
   appendPosts: (more) => set((state) => ({ posts: addNew(state.posts, more) })),
   updatePost: (postId, changes) =>
     set((state) => {
       const apply = (p: Post) => (p.id === postId ? { ...p, ...changes } : p);
-      return { posts: state.posts.map(apply), placePosts: state.placePosts.map(apply) };
+      return {
+        posts: state.posts.map(apply),
+        placePosts: state.placePosts.map(apply),
+        myPosts: state.myPosts.map(apply),
+      };
     }),
   setMode: (mode) => set({ mode }),
   clearFeed: () => set({ posts: [] }),
