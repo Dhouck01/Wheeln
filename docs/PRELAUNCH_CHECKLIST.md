@@ -3,8 +3,8 @@
 Things to finish before public launch. Tick a box (`[x]`) when done.
 
 ## Legal review (by someone qualified)
-- [ ] Terms of use, including rules for what people may post
-- [ ] Privacy policy (what is collected, how to delete it)
+- [ ] Terms of use, including rules for what people may post (draft: `web/terms.html`)
+- [ ] Privacy policy (what is collected, how to delete it) (draft: `web/privacy.html`)
 - [ ] Permission or advice for the imported place lists: RiderPlanet (pages say "All Rights Reserved") and NHRA (terms not reviewed)
 - [ ] Check the name "Wheeln" for existing trademarks
 - [ ] Reporting, blocking and account deletion meet Apple and Google rules
@@ -13,10 +13,13 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 - [x] Buy a domain (wheeln.app, registered at Cloudflare)
 - [x] Set up a contact email address on it: support@wheeln.app (Cloudflare Email Routing forwards it to the owner; tested). Receive only
 - [ ] Be able to reply as support@wheeln.app (mailbox or sending service), then add a DMARC record
-- [ ] Publish the contact address in the app and store listings
+- [x] Show the contact address in the app
+- [ ] Put the contact address in the store listings
+- [ ] Fill in operator name, state and date; publish the pages on wheeln.app; set the final version in `src/constants/legal.ts`
+- [ ] A way to delete an account for someone who asks by email
 
 ## App store requirements
-- [ ] People agree to the terms in the app
+- [x] People agree to the terms in the app
 - [ ] Filter for objectionable content
 - [ ] A way to be told about new reports, and a habit of acting on them quickly
 - [ ] Web page for requesting account deletion (Google Play)

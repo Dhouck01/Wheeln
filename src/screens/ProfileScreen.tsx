@@ -21,7 +21,15 @@ import { useBadgeCount } from '../hooks/useBadges';
 import { useFriendRequestCount } from '../hooks/useFriends';
 import { useMyPosts, useMyProfile } from '../hooks/useMyProfile';
 import { colors } from '../constants/theme';
+import { PRIVACY_URL, TERMS_URL } from '../constants/legal';
+import { emailSupport, openWebPage } from '../lib/links';
 import { RootStackParamList } from '../types';
+
+const LINKS = [
+  { label: 'Terms of Use', icon: 'document-text', open: () => openWebPage(TERMS_URL) },
+  { label: 'Privacy Policy', icon: 'lock-closed', open: () => openWebPage(PRIVACY_URL) },
+  { label: 'Contact us', icon: 'mail', open: emailSupport },
+] as const;
 
 export function ProfileScreen() {
   const { signOut } = useAuth();
@@ -136,6 +144,14 @@ export function ProfileScreen() {
         <Text style={styles.rowLabel}>Blocked people</Text>
         <Text style={styles.chevron}>›</Text>
       </TouchableOpacity>
+
+      {LINKS.map((link) => (
+        <TouchableOpacity key={link.label} style={styles.row} onPress={link.open}>
+          <Ionicons name={link.icon} size={22} color={colors.accent} />
+          <Text style={styles.rowLabel}>{link.label}</Text>
+          <Text style={styles.chevron}>›</Text>
+        </TouchableOpacity>
+      ))}
 
       <TouchableOpacity style={styles.signOut} onPress={handleSignOut} disabled={isSigningOut}>
         {isSigningOut ? (

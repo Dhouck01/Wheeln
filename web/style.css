@@ -1,0 +1,7 @@
+body { margin: 0; background: #0D0D0D; color: #FFFFFF; font: 16px/1.6 system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { color: #FF5A00; line-height: 1.2; }
+h2 { margin-top: 32px; font-size: 20px; }
+a { color: #FF5A00; }
+nav a { margin-right: 16px; }
+.draft { background: #1A1A1A; border: 2px solid #FF5A00; border-radius: 8px; padding: 12px 16px; }

@@ -3,6 +3,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
+import { useTerms } from '../hooks/useTerms';
+import { TermsScreen } from '../screens/TermsScreen';
 import { AuthScreen } from '../screens/AuthScreen';
 import { BadgesScreen } from '../screens/BadgesScreen';
 import { BlockedScreen } from '../screens/BlockedScreen';
@@ -19,6 +21,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function AppNavigator() {
   const { session, isLoading } = useAuth();
+  const terms = useTerms();
 
   if (isLoading) {
     return (
@@ -27,6 +30,9 @@ export function AppNavigator() {
       </View>
     );
   }
+
+  // Signed in but not yet agreed (or still checking)
+  if (session && terms.accepted !== true) return <TermsScreen {...terms} />;
 
   return (
     <NavigationContainer>
