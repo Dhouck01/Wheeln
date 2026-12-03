@@ -126,6 +126,14 @@ export interface RankedLocation {
 export type RankingKind = 'rating' | 'difficulty' | 'popularity';
 
 // A row of the `comments` table, joined with its user
+export type ReportReason = 'offensive' | 'spam' | 'unsafe' | 'other';
+
+// What is being reported
+export interface ReportTarget {
+  type: 'post' | 'comment';
+  id: string;
+}
+
 export interface Comment {
   id: string;
   post_id: string;

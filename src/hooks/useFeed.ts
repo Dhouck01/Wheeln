@@ -305,5 +305,10 @@ export function useComments(postId: string | null, profileId: string | undefined
     }
   }
 
-  return { comments, isLoading, isSending, error, addComment };
+  // After reporting one: take it off the list (the database hides it from now on)
+  function removeComment(commentId: string) {
+    setComments((prev) => prev.filter((c) => c.id !== commentId));
+  }
+
+  return { comments, isLoading, isSending, error, addComment, removeComment };
 }

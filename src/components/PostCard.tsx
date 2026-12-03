@@ -15,6 +15,8 @@ interface Props {
   onOpenLocation?: (locationId: string) => void;
   // Given only for your own posts; shows the delete button
   onDelete?: (postId: string) => void;
+  // Given only for other people's posts; shows the ⋯ menu
+  onReport?: (postId: string) => void;
 }
 
 // "Sand Mountain, Lone Mountain +2 more", or '' when there are no trails to show
@@ -33,6 +35,7 @@ export function PostCard({
   onOpenComments,
   onOpenLocation,
   onDelete,
+  onReport,
 }: Props) {
   const name = post.users?.username ?? 'unknown';
   const initial = name.charAt(0).toUpperCase();
@@ -42,6 +45,13 @@ export function PostCard({
     Alert.alert('Delete this check-in?', 'This cannot be undone. Badges you earned stay.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => onDelete?.(post.id) },
+    ]);
+  }
+
+  function openMenu() {
+    Alert.alert('Check-in by @' + name, undefined, [
+      { text: 'Report', style: 'destructive', onPress: () => onReport?.(post.id) },
+      { text: 'Cancel', style: 'cancel' },
     ]);
   }
 
@@ -86,6 +96,15 @@ export function PostCard({
             accessibilityLabel="Delete check-in"
           >
             <Ionicons name="trash-outline" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
+        {onReport && (
+          <TouchableOpacity
+            style={styles.delete}
+            onPress={openMenu}
+            accessibilityLabel="More options"
+          >
+            <Ionicons name="ellipsis-horizontal" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         )}
       </View>
@@ -155,6 +174,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   typeBadgeText: { color: colors.accent, fontSize: 11, fontWeight: '700' },
+  // Also used by the ⋯ button
   delete: { paddingLeft: 12, paddingVertical: 8 },
   photo: { width: '100%', aspectRatio: 1, backgroundColor: colors.border },
   body: { padding: 12 },

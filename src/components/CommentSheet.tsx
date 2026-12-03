@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -12,7 +13,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistanceToNowStrict } from 'date-fns';
+import { ReportForm } from './ReportForm';
 import { useComments } from '../hooks/useFeed';
 import { colors, MAX_COMMENT_LENGTH } from '../constants/theme';
 
@@ -24,13 +27,27 @@ interface Props {
 
 // A panel that slides up showing a post's comments and a box to add one
 export function CommentSheet({ postId, profileId, onClose }: Props) {
-  const { comments, isLoading, isSending, error, addComment } = useComments(postId, profileId);
+  const { comments, isLoading, isSending, error, addComment, removeComment } = useComments(
+    postId,
+    profileId
+  );
   const [text, setText] = useState('');
+  // The comment being reported. The form shows in place of the list, because a
+  // second pop-up on top of this one does not work well on iPhone.
+  const [reportId, setReportId] = useState<string | null>(null);
 
   // Start with an empty text box each time a different post is opened
   useEffect(() => {
     setText('');
+    setReportId(null);
   }, [postId]);
+
+  function openMenu(commentId: string, name: string) {
+    Alert.alert('Comment by @' + name, undefined, [
+      { text: 'Report', style: 'destructive', onPress: () => setReportId(commentId) },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  }
 
   async function handleSend() {
     const saved = await addComment(text);
@@ -45,59 +62,84 @@ export function CommentSheet({ postId, profileId, onClose }: Props) {
       >
         <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={styles.sheet}>
-          <View style={styles.titleRow}>
-            <Text style={styles.title}>Comments</Text>
-            <TouchableOpacity onPress={onClose} accessibilityLabel="Close comments">
-              <Text style={styles.close}>✕</Text>
-            </TouchableOpacity>
-          </View>
-
-          {isLoading ? (
-            <ActivityIndicator color={colors.accent} style={styles.loading} />
+          {reportId !== null ? (
+            <ReportForm
+              target={{ type: 'comment', id: reportId }}
+              profileId={profileId}
+              onCancel={() => setReportId(null)}
+              onSent={() => {
+                removeComment(reportId);
+                setReportId(null);
+              }}
+            />
           ) : (
-            <FlatList
-              data={comments}
-              keyExtractor={(c) => c.id}
-              style={styles.list}
-              ListEmptyComponent={<Text style={styles.empty}>No comments yet. Be the first.</Text>}
-              renderItem={({ item }) => (
-                <View style={styles.comment}>
-                  <Text style={styles.commentName}>
-                    @{item.users?.username ?? 'unknown'}{' '}
-                    <Text style={styles.commentTime}>
-                      {formatDistanceToNowStrict(new Date(item.created_at), { addSuffix: true })}
-                    </Text>
-                  </Text>
-                  <Text style={styles.commentText}>{item.message}</Text>
-                </View>
-              )}
-            />
-          )}
+            <>
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>Comments</Text>
+                <TouchableOpacity onPress={onClose} accessibilityLabel="Close comments">
+                  <Text style={styles.close}>✕</Text>
+                </TouchableOpacity>
+              </View>
 
-          {error !== '' && <Text style={styles.error}>{error}</Text>}
-
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.input}
-              value={text}
-              onChangeText={setText}
-              placeholder="Add a comment…"
-              placeholderTextColor={colors.inactive}
-              maxLength={MAX_COMMENT_LENGTH}
-              multiline
-            />
-            <TouchableOpacity
-              style={[styles.send, (text.trim() === '' || isSending) && styles.sendDisabled]}
-              onPress={handleSend}
-              disabled={text.trim() === '' || isSending}
-            >
-              {isSending ? (
-                <ActivityIndicator color={colors.text} />
+              {isLoading ? (
+                <ActivityIndicator color={colors.accent} style={styles.loading} />
               ) : (
-                <Text style={styles.sendText}>Post</Text>
+                <FlatList
+                  data={comments}
+                  keyExtractor={(c) => c.id}
+                  style={styles.list}
+                  ListEmptyComponent={<Text style={styles.empty}>No comments yet. Be the first.</Text>}
+                  renderItem={({ item }) => (
+                    <View style={styles.comment}>
+                      <View style={styles.commentBody}>
+                        <Text style={styles.commentName}>
+                          @{item.users?.username ?? 'unknown'}{' '}
+                          <Text style={styles.commentTime}>
+                            {formatDistanceToNowStrict(new Date(item.created_at), { addSuffix: true })}
+                          </Text>
+                        </Text>
+                        <Text style={styles.commentText}>{item.message}</Text>
+                      </View>
+                      {!!profileId && item.user_id !== profileId && (
+                        <TouchableOpacity
+                          style={styles.more}
+                          onPress={() => openMenu(item.id, item.users?.username ?? 'unknown')}
+                          accessibilityLabel="Comment options"
+                        >
+                          <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                />
               )}
-            </TouchableOpacity>
-          </View>
+
+              {error !== '' && <Text style={styles.error}>{error}</Text>}
+
+              <View style={styles.inputRow}>
+                <TextInput
+                  style={styles.input}
+                  value={text}
+                  onChangeText={setText}
+                  placeholder="Add a comment…"
+                  placeholderTextColor={colors.inactive}
+                  maxLength={MAX_COMMENT_LENGTH}
+                  multiline
+                />
+                <TouchableOpacity
+                  style={[styles.send, (text.trim() === '' || isSending) && styles.sendDisabled]}
+                  onPress={handleSend}
+                  disabled={text.trim() === '' || isSending}
+                >
+                  {isSending ? (
+                    <ActivityIndicator color={colors.text} />
+                  ) : (
+                    <Text style={styles.sendText}>Post</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -128,7 +170,9 @@ const styles = StyleSheet.create({
   loading: { marginVertical: 32 },
   list: { paddingHorizontal: 16 },
   empty: { color: colors.textMuted, textAlign: 'center', marginVertical: 32 },
-  comment: { paddingVertical: 10 },
+  comment: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 10 },
+  commentBody: { flex: 1 },
+  more: { paddingLeft: 12, paddingVertical: 4 },
   commentName: { color: colors.text, fontSize: 14, fontWeight: '700' },
   commentTime: { color: colors.inactive, fontSize: 12, fontWeight: '400' },
   commentText: { color: colors.text, fontSize: 15, marginTop: 2, lineHeight: 20 },
