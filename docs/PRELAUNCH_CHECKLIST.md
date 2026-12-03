@@ -16,7 +16,7 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 - [x] Show the contact address in the app
 - [ ] Put the contact address in the store listings
 - [ ] Fill in operator name, state and date; publish the pages on wheeln.app; set the final version in `src/constants/legal.ts`
-- [ ] A way to delete an account for someone who asks by email
+- [x] A way to delete an account for someone who asks by email (`docs/ADMIN_ACCOUNT_DELETION.md`)
 
 ## App store requirements
 - [x] People agree to the terms in the app
