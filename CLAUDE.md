@@ -130,4 +130,5 @@ Read the relevant feeder before starting a feature. A separate earlier save with
 - Required before store builds: terms users agree to, a published contact, filtering of objectionable content and acting on reports quickly (Apple's rules for user-posted content); a web page for requesting account deletion (Google Play); once subscriptions exist, tell people to cancel them separately
 - Not built yet: recommendations (the rest of build order step 4)
 - Missing: app icon, splash image and adaptive icon files in `assets/` do not exist yet (needed before store builds); `app.json` still has the old `splash` setting, which SDK 58 replaces with the expo-splash-screen plugin
+- Pre-launch checklist (including legal review): `docs/PRELAUNCH_CHECKLIST.md`. Add new launch requirements there
 (Update this section at the end of every session.)

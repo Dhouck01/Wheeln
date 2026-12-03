@@ -1,0 +1,33 @@
+# Wheeln pre-launch checklist
+
+Things to finish before public launch. Tick a box (`[x]`) when done.
+
+## Legal review (by someone qualified)
+- [ ] Terms of use, including rules for what people may post
+- [ ] Privacy policy (what is collected, how to delete it)
+- [ ] Permission or advice for the imported place lists: RiderPlanet (pages say "All Rights Reserved") and NHRA (terms not reviewed)
+- [ ] Check the name "Wheeln" for existing trademarks
+- [ ] Reporting, blocking and account deletion meet Apple and Google rules
+
+## Domain and email
+- [x] Buy a domain (wheeln.app, registered at Cloudflare)
+- [x] Set up a contact email address on it: support@wheeln.app (Cloudflare Email Routing forwards it to the owner; tested). Receive only
+- [ ] Be able to reply as support@wheeln.app (mailbox or sending service), then add a DMARC record
+- [ ] Publish the contact address in the app and store listings
+
+## App store requirements
+- [ ] People agree to the terms in the app
+- [ ] Filter for objectionable content
+- [ ] A way to be told about new reports, and a habit of acting on them quickly
+- [ ] Web page for requesting account deletion (Google Play)
+- [ ] App icon, splash image and adaptive icon; update the old `splash` setting in `app.json`
+- [ ] Once subscriptions exist, tell people deleting an account to cancel them separately
+
+## Before the organizer portal opens
+- [ ] Turn Supabase email confirmation ON
+- [ ] Stop featured events exposing `organizer_email` and Stripe ids
+
+## Data clean-up
+- [ ] Delete the `[TEST]` and `[RANK-TEST]` posts, then recount badges
+- [ ] Fix known closed or unclear places (Bandimere Speedway, Atlanta Dragway)
+- [ ] Hand out the Early Adopter badge at launch
