@@ -16,6 +16,8 @@ interface FeedState {
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   updatePost: (postId: string, changes: Partial<Post>) => void;
+  // Takes a deleted post out of every list
+  removePost: (postId: string) => void;
   setMode: (mode: FeedMode) => void;
   clearFeed: () => void;
   // Goes up by one when something (like a new check-in) means the feed should reload
@@ -54,6 +56,15 @@ export const useFeedStore = create<FeedState>()((set) => ({
         posts: state.posts.map(apply),
         placePosts: state.placePosts.map(apply),
         myPosts: state.myPosts.map(apply),
+      };
+    }),
+  removePost: (postId) =>
+    set((state) => {
+      const keep = (p: Post) => p.id !== postId;
+      return {
+        posts: state.posts.filter(keep),
+        placePosts: state.placePosts.filter(keep),
+        myPosts: state.myPosts.filter(keep),
       };
     }),
   setMode: (mode) => set({ mode }),

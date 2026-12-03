@@ -3,7 +3,7 @@ import supabase from '../lib/supabase';
 import { useFeedStore } from '../store/feedStore';
 import { FEED_PAGE_SIZE } from '../constants/theme';
 import { PlaceDetail } from '../types';
-import { fetchPostsPage, useToggleLike } from './useFeed';
+import { fetchPostsPage, useDeletePost, useToggleLike } from './useFeed';
 
 const PLACE_COLUMNS =
   'id, name, type, description, address, city, state, website, avg_rating, avg_difficulty, total_checkins';
@@ -84,6 +84,7 @@ export function useLocationDetail(locationId: string, profileId: string | undefi
 
   const refresh = useCallback(() => load('refresh'), [load]);
   const toggleLike = useToggleLike(profileId, setError);
+  const deletePost = useDeletePost();
 
   return {
     place,
@@ -95,5 +96,6 @@ export function useLocationDetail(locationId: string, profileId: string | undefi
     refresh,
     loadMore,
     toggleLike,
+    deletePost,
   };
 }

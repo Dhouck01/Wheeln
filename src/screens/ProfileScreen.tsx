@@ -35,6 +35,7 @@ export function ProfileScreen() {
     reload: reloadPosts,
     loadMore,
     toggleLike,
+    deletePost,
   } = useMyPosts(profile?.id);
   const { count: badgeCount, reload: reloadBadges } = useBadgeCount();
   const requestCount = useFriendRequestCount(profile?.id);
@@ -55,6 +56,10 @@ export function ProfileScreen() {
     setIsRefreshing(true);
     await Promise.all([reloadProfile(), reloadPosts(), reloadBadges()]);
     setIsRefreshing(false);
+  }
+
+  async function handleDelete(postId: string) {
+    if (await deletePost(postId)) reloadProfile(); // the check-in count goes down
   }
 
   async function handleSignOut() {
@@ -149,6 +154,7 @@ export function ProfileScreen() {
           <PostCard
             post={item}
             onToggleLike={toggleLike}
+            onDelete={handleDelete}
             onOpenComments={setCommentPostId}
             onOpenLocation={(locationId) => navigation.navigate('LocationDetail', { locationId })}
           />

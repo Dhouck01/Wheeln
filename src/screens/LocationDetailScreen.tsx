@@ -83,6 +83,7 @@ export function LocationDetailScreen({ route }: Props) {
     refresh,
     loadMore,
     toggleLike,
+    deletePost,
   } = useLocationDetail(locationId, profile?.id);
   const trails = useCourses(locationId);
   const [showAllTrails, setShowAllTrails] = useState(false);
@@ -93,6 +94,11 @@ export function LocationDetailScreen({ route }: Props) {
   function reload() {
     refresh();
     trails.reload();
+  }
+
+  // The place's numbers and trail stats change, so load them again
+  async function handleDelete(postId: string) {
+    if (await deletePost(postId)) reload();
   }
 
   if (!place) {
@@ -167,7 +173,12 @@ export function LocationDetailScreen({ route }: Props) {
         data={posts}
         keyExtractor={(p) => p.id}
         renderItem={({ item }) => (
-          <PostCard post={item} onToggleLike={toggleLike} onOpenComments={setCommentPostId} />
+          <PostCard
+            post={item}
+            onToggleLike={toggleLike}
+            onOpenComments={setCommentPostId}
+            onDelete={item.user_id === profile?.id ? handleDelete : undefined}
+          />
         )}
         ListHeaderComponent={header}
         ListEmptyComponent={

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { Alert, View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { RatingStars } from './RatingStars';
 import { colors } from '../constants/theme';
@@ -12,6 +13,8 @@ interface Props {
   onOpenComments: (postId: string) => void;
   // Left out on the place page, where the name is not a link
   onOpenLocation?: (locationId: string) => void;
+  // Given only for your own posts; shows the delete button
+  onDelete?: (postId: string) => void;
 }
 
 // "Sand Mountain, Lone Mountain +2 more", or '' when there are no trails to show
@@ -24,10 +27,23 @@ function trailLine(post: Post): string {
   return names.slice(0, 2).join(', ') + (extra > 0 ? ` +${extra} more` : '');
 }
 
-export function PostCard({ post, onToggleLike, onOpenComments, onOpenLocation }: Props) {
+export function PostCard({
+  post,
+  onToggleLike,
+  onOpenComments,
+  onOpenLocation,
+  onDelete,
+}: Props) {
   const name = post.users?.username ?? 'unknown';
   const initial = name.charAt(0).toUpperCase();
   const trails = trailLine(post);
+
+  function confirmDelete() {
+    Alert.alert('Delete this check-in?', 'This cannot be undone. Badges you earned stay.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => onDelete?.(post.id) },
+    ]);
+  }
 
   return (
     <View style={styles.card}>
@@ -62,6 +78,15 @@ export function PostCard({ post, onToggleLike, onOpenComments, onOpenLocation }:
           <View style={styles.typeBadge}>
             <Text style={styles.typeBadgeText}>{LOCATION_TYPE_LABELS[post.locations.type]}</Text>
           </View>
+        )}
+        {onDelete && (
+          <TouchableOpacity
+            style={styles.delete}
+            onPress={confirmDelete}
+            accessibilityLabel="Delete check-in"
+          >
+            <Ionicons name="trash-outline" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
         )}
       </View>
 
@@ -130,6 +155,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   typeBadgeText: { color: colors.accent, fontSize: 11, fontWeight: '700' },
+  delete: { paddingLeft: 12, paddingVertical: 8 },
   photo: { width: '100%', aspectRatio: 1, backgroundColor: colors.border },
   body: { padding: 12 },
   ratings: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },

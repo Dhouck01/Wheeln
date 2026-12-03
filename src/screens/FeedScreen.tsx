@@ -37,6 +37,7 @@ export function FeedScreen() {
     refresh,
     loadMore,
     toggleLike,
+    deletePost,
   } = useFeed(profile?.id);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
 
@@ -94,6 +95,7 @@ export function FeedScreen() {
             <PostCard
               post={item}
               onToggleLike={toggleLike}
+              onDelete={item.user_id === profile.id ? deletePost : undefined}
               onOpenComments={setCommentPostId}
               onOpenLocation={(locationId) => navigation.navigate('LocationDetail', { locationId })}
             />

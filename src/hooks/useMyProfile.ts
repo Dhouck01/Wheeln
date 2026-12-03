@@ -11,7 +11,7 @@ import {
   MAX_DISPLAY_NAME_LENGTH,
 } from '../constants/theme';
 import { MyProfile } from '../types';
-import { fetchPostsPage, useToggleLike } from './useFeed';
+import { fetchPostsPage, useDeletePost, useToggleLike } from './useFeed';
 
 const PHOTO_BUCKET = 'post-photos';
 // Never ask for '*' on `users`: the private columns are refused
@@ -104,8 +104,18 @@ export function useMyPosts(profileId: string | undefined) {
   }, [profileId, isLoading, isLoadingMore, hasMore, appendMyPosts]);
 
   const toggleLike = useToggleLike(profileId, setError);
+  const deletePost = useDeletePost();
 
-  return { posts: myPosts, isLoading, isLoadingMore, error, reload, loadMore, toggleLike };
+  return {
+    posts: myPosts,
+    isLoading,
+    isLoadingMore,
+    error,
+    reload,
+    loadMore,
+    toggleLike,
+    deletePost,
+  };
 }
 
 // Choosing a new photo and saving changes on the Edit Profile screen

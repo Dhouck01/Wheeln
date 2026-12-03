@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 import supabase from '../lib/supabase';
 import { findPost, useFeedStore } from '../store/feedStore';
 import { FEED_PAGE_SIZE } from '../constants/theme';
@@ -124,6 +125,46 @@ export function useToggleLike(profileId: string | undefined, setError: (message:
   );
 }
 
+const PHOTO_BUCKET = 'post-photos';
+const deletesInFlight = new Set<string>();
+
+// Delete your own check-in, then its photo file. Resolves true once the post is gone.
+export function useDeletePost() {
+  const removePost = useFeedStore((s) => s.removePost);
+
+  return useCallback(
+    async (postId: string): Promise<boolean> => {
+      if (deletesInFlight.has(postId)) return false;
+      deletesInFlight.add(postId);
+      try {
+        const { data: photoUrl, error: dbError } = await supabase.rpc('delete_my_post', {
+          p_post_id: postId,
+        });
+        if (dbError) throw dbError;
+        removePost(postId);
+
+        // Only files in our own bucket can be removed (test posts link elsewhere)
+        const path = String(photoUrl ?? '').split(`/${PHOTO_BUCKET}/`)[1];
+        if (path) {
+          const { data: removed, error: fileError } = await supabase.storage
+            .from(PHOTO_BUCKET)
+            .remove([path]);
+          if (fileError || !removed || removed.length === 0) {
+            Alert.alert('Check-in deleted', 'Its photo file could not be removed.');
+          }
+        }
+        return true;
+      } catch (e: any) {
+        Alert.alert('Not deleted', e?.message ?? 'Could not delete the check-in.');
+        return false;
+      } finally {
+        deletesInFlight.delete(postId);
+      }
+    },
+    [removePost]
+  );
+}
+
 export function useFeed(profileId: string | undefined) {
   const { posts, mode, setPosts, appendPosts, setMode, clearFeed, reloadCount } =
     useFeedStore();
@@ -191,6 +232,7 @@ export function useFeed(profileId: string | undefined) {
   const refresh = useCallback(() => loadFirstPage('refresh'), [loadFirstPage]);
 
   const toggleLike = useToggleLike(profileId, setError);
+  const deletePost = useDeletePost();
 
   return {
     posts,
@@ -203,6 +245,7 @@ export function useFeed(profileId: string | undefined) {
     refresh,
     loadMore,
     toggleLike,
+    deletePost,
   };
 }
 
