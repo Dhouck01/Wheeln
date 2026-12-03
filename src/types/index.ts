@@ -232,5 +232,6 @@ export type RootStackParamList = {
   Friends: undefined;
   Blocked: undefined;
   EditProfile: undefined;
+  DeleteAccount: undefined;
   LocationDetail: { locationId: string };
 };

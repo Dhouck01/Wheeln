@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { AuthScreen } from '../screens/AuthScreen';
 import { BadgesScreen } from '../screens/BadgesScreen';
 import { BlockedScreen } from '../screens/BlockedScreen';
+import { DeleteAccountScreen } from '../screens/DeleteAccountScreen';
 import { EditProfileScreen } from '../screens/EditProfileScreen';
 import { FriendsScreen } from '../screens/FriendsScreen';
 import { LocationDetailScreen } from '../screens/LocationDetailScreen';
@@ -41,6 +42,7 @@ export function AppNavigator() {
           <Stack.Screen name="Tabs" component={TabNavigator} options={{ headerShown: false }} />
           <Stack.Screen name="Badges" component={BadgesScreen} options={{ title: 'Badges' }} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit profile' }} />
+          <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Delete account' }} />
           <Stack.Screen name="Friends" component={FriendsScreen} options={{ title: 'Friends' }} />
           <Stack.Screen name="Blocked" component={BlockedScreen} options={{ title: 'Blocked people' }} />
           <Stack.Screen name="LocationDetail" component={LocationDetailScreen} options={{ title: 'Place' }} />

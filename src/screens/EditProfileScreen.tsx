@@ -123,6 +123,14 @@ export function EditProfileScreen({ navigation }: Props) {
             <Text style={styles.saveText}>Save</Text>
           )}
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.deleteLink}
+          onPress={() => navigation.navigate('DeleteAccount')}
+          disabled={isSaving}
+        >
+          <Text style={styles.deleteText}>Delete account</Text>
+        </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -159,6 +167,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 24,
   },
+  deleteLink: { alignSelf: 'center', padding: 12, marginTop: 24 },
+  deleteText: { color: colors.error, fontSize: 14, fontWeight: '700' },
   saveDisabled: { opacity: 0.6 },
   saveText: { color: colors.text, fontSize: 16, fontWeight: '800' },
 });
