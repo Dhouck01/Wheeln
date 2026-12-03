@@ -20,7 +20,7 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 
 ## App store requirements
 - [x] People agree to the terms in the app
-- [ ] Filter for objectionable content
+- [x] Filter for objectionable content (text only; review the word list now and then)
 - [ ] A way to be told about new reports, and a habit of acting on them quickly
 - [ ] Web page for requesting account deletion (Google Play)
 - [ ] App icon, splash image and adaptive icon; update the old `splash` setting in `app.json`

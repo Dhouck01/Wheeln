@@ -31,6 +31,18 @@ export function useAuth() {
   }
 
   async function signUp(email: string, password: string, username: string) {
+    // Checked before the login is made: refusing the profile afterwards would
+    // leave a login with no profile
+    const { data: status, error: statusError } = await supabase.rpc('username_status', {
+      p_username: username,
+    });
+    if (statusError) throw statusError;
+    if (status === 'invalid') {
+      throw new Error('Usernames are 3 to 30 letters, numbers or _ (no spaces).');
+    }
+    if (status === 'blocked') throw new Error('That contains words that are not allowed.');
+    if (status === 'taken') throw new Error('That username is taken.');
+
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
 
