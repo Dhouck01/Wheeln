@@ -18,6 +18,8 @@ interface FeedState {
   updatePost: (postId: string, changes: Partial<Post>) => void;
   // Takes a deleted post out of every list
   removePost: (postId: string) => void;
+  // Takes a blocked person's posts out of every list
+  removeUserPosts: (userId: string) => void;
   setMode: (mode: FeedMode) => void;
   clearFeed: () => void;
   // Goes up by one when something (like a new check-in) means the feed should reload
@@ -61,6 +63,15 @@ export const useFeedStore = create<FeedState>()((set) => ({
   removePost: (postId) =>
     set((state) => {
       const keep = (p: Post) => p.id !== postId;
+      return {
+        posts: state.posts.filter(keep),
+        placePosts: state.placePosts.filter(keep),
+        myPosts: state.myPosts.filter(keep),
+      };
+    }),
+  removeUserPosts: (userId) =>
+    set((state) => {
+      const keep = (p: Post) => p.user_id !== userId;
       return {
         posts: state.posts.filter(keep),
         placePosts: state.placePosts.filter(keep),

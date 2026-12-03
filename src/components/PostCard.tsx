@@ -3,6 +3,7 @@ import { Alert, View, Text, Image, TouchableOpacity, StyleSheet } from 'react-na
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { RatingStars } from './RatingStars';
+import { confirmBlock } from './confirmBlock';
 import { colors } from '../constants/theme';
 import { LOCATION_TYPE_LABELS } from '../constants/locationTypes';
 import { Post } from '../types';
@@ -15,8 +16,9 @@ interface Props {
   onOpenLocation?: (locationId: string) => void;
   // Given only for your own posts; shows the delete button
   onDelete?: (postId: string) => void;
-  // Given only for other people's posts; shows the ⋯ menu
+  // Given only for other people's posts; they show the ⋯ menu
   onReport?: (postId: string) => void;
+  onBlock?: (userId: string) => void;
 }
 
 // "Sand Mountain, Lone Mountain +2 more", or '' when there are no trails to show
@@ -36,6 +38,7 @@ export function PostCard({
   onOpenLocation,
   onDelete,
   onReport,
+  onBlock,
 }: Props) {
   const name = post.users?.username ?? 'unknown';
   const initial = name.charAt(0).toUpperCase();
@@ -51,6 +54,11 @@ export function PostCard({
   function openMenu() {
     Alert.alert('Check-in by @' + name, undefined, [
       { text: 'Report', style: 'destructive', onPress: () => onReport?.(post.id) },
+      {
+        text: 'Block',
+        style: 'destructive',
+        onPress: () => confirmBlock(name, () => onBlock?.(post.user_id)),
+      },
       { text: 'Cancel', style: 'cancel' },
     ]);
   }

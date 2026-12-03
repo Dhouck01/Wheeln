@@ -230,6 +230,7 @@ export type RootStackParamList = {
   Tabs: undefined;
   Badges: undefined;
   Friends: undefined;
+  Blocked: undefined;
   EditProfile: undefined;
   LocationDetail: { locationId: string };
 };

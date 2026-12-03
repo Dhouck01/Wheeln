@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors } from '../constants/theme';
 import { UserSummary } from '../types';
 
@@ -14,10 +15,11 @@ interface Props {
   actions: PersonAction[];
   note?: string; // shown instead of buttons, e.g. "Friends"
   busy?: boolean;
+  onMore?: () => void; // shows a ⋯ button
 }
 
 // One person with the buttons that apply to them
-export function PersonRow({ person, actions, note, busy }: Props) {
+export function PersonRow({ person, actions, note, busy, onMore }: Props) {
   return (
     <View style={styles.row}>
       {person.avatar_url ? (
@@ -55,6 +57,15 @@ export function PersonRow({ person, actions, note, busy }: Props) {
               </Text>
             </TouchableOpacity>
           ))}
+          {onMore && (
+            <TouchableOpacity
+              style={styles.more}
+              onPress={onMore}
+              accessibilityLabel={`More options for ${person.username}`}
+            >
+              <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          )}
         </>
       )}
     </View>
@@ -87,6 +98,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     marginLeft: 8,
   },
+  more: { paddingLeft: 10, paddingVertical: 8 },
   buttonQuiet: { backgroundColor: 'transparent', borderColor: colors.inactive },
   buttonText: { color: colors.text, fontSize: 13, fontWeight: '700' },
   buttonTextQuiet: { color: colors.textMuted },

@@ -11,6 +11,8 @@ import {
   View,
 } from 'react-native';
 import { PersonAction, PersonRow } from '../components/PersonRow';
+import { confirmBlock } from '../components/confirmBlock';
+import { useBlockPerson } from '../hooks/useBlocks';
 import { useFriends, usePeopleSearch } from '../hooks/useFriends';
 import { useProfile } from '../hooks/useProfile';
 import { colors } from '../constants/theme';
@@ -24,6 +26,15 @@ export function FriendsScreen() {
   const [search, setSearch] = useState('');
   const people = usePeopleSearch(search, profile?.id);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const blockPerson = useBlockPerson(profile?.id);
+
+  function askToBlock(person: UserSummary) {
+    confirmBlock(person.username, async () => {
+      if (!(await blockPerson(person.id))) return;
+      people.hide(person.id);
+      await reload(); // the database has removed any friendship or request
+    });
+  }
 
   async function handleRefresh() {
     setIsRefreshing(true);
@@ -66,6 +77,7 @@ export function FriendsScreen() {
         actions={actions}
         note={note}
         busy={busyId === person.id}
+        onMore={() => askToBlock(person)}
       />
     );
   }
@@ -77,6 +89,7 @@ export function FriendsScreen() {
         person={record.person}
         actions={actions}
         busy={busyId === record.person.id}
+        onMore={() => askToBlock(record.person)}
       />
     );
   }

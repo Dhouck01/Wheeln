@@ -13,6 +13,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { CommentSheet } from '../components/CommentSheet';
 import { PostCard } from '../components/PostCard';
 import { ReportSheet } from '../components/ReportSheet';
+import { useBlockPerson } from '../hooks/useBlocks';
 import { statsLine } from '../components/TrailPicker';
 import { useCourses } from '../hooks/useCourses';
 import { useLocationDetail } from '../hooks/useLocationDetail';
@@ -90,6 +91,7 @@ export function LocationDetailScreen({ route }: Props) {
   const [showAllTrails, setShowAllTrails] = useState(false);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
+  const blockPerson = useBlockPerson(profile?.id);
 
   const shownError = profileError || error;
 
@@ -181,6 +183,7 @@ export function LocationDetailScreen({ route }: Props) {
             onOpenComments={setCommentPostId}
             onDelete={item.user_id === profile?.id ? handleDelete : undefined}
             onReport={item.user_id !== profile?.id ? setReportPostId : undefined}
+            onBlock={item.user_id !== profile?.id ? blockPerson : undefined}
           />
         )}
         ListHeaderComponent={header}

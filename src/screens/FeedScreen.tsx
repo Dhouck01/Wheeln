@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { PostCard } from '../components/PostCard';
 import { ReportSheet } from '../components/ReportSheet';
+import { useBlockPerson } from '../hooks/useBlocks';
 import { CommentSheet } from '../components/CommentSheet';
 import { useFeed } from '../hooks/useFeed';
 import { useProfile } from '../hooks/useProfile';
@@ -42,6 +43,7 @@ export function FeedScreen() {
   } = useFeed(profile?.id);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
+  const blockPerson = useBlockPerson(profile?.id);
 
   const shownError = profileError || error;
 
@@ -99,6 +101,7 @@ export function FeedScreen() {
               onToggleLike={toggleLike}
               onDelete={item.user_id === profile.id ? deletePost : undefined}
               onReport={item.user_id !== profile.id ? setReportPostId : undefined}
+              onBlock={item.user_id !== profile.id ? blockPerson : undefined}
               onOpenComments={setCommentPostId}
               onOpenLocation={(locationId) => navigation.navigate('LocationDetail', { locationId })}
             />

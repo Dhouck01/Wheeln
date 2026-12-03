@@ -298,7 +298,9 @@ export function useComments(postId: string | null, profileId: string | undefined
       if (post) updatePost(postId, { comment_count: post.comment_count + 1 });
       return true;
     } catch (e: any) {
-      setError(e?.message ?? 'Could not post your comment.');
+      // The database's wording for "not allowed" means nothing to a person
+      const refused = e?.message?.includes('row-level security');
+      setError((!refused && e?.message) || 'Could not post your comment.');
       return false;
     } finally {
       setIsSending(false);
@@ -310,5 +312,10 @@ export function useComments(postId: string | null, profileId: string | undefined
     setComments((prev) => prev.filter((c) => c.id !== commentId));
   }
 
-  return { comments, isLoading, isSending, error, addComment, removeComment };
+  // After blocking someone
+  function removeCommentsBy(userId: string) {
+    setComments((prev) => prev.filter((c) => c.user_id !== userId));
+  }
+
+  return { comments, isLoading, isSending, error, addComment, removeComment, removeCommentsBy };
 }

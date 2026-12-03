@@ -80,7 +80,13 @@ export function useFriends(profileId: string | undefined) {
         .from('friends')
         .insert({ requester_id: profileId, addressee_id: personId });
       // 23505 = there is already a record for the two of you; reloading shows it
-      if (dbError && dbError.code !== '23505') throw dbError;
+      if (dbError && dbError.code !== '23505') {
+        // Refused by a rule (for example a block): do not say why
+        if (dbError.message.includes('row-level security')) {
+          throw new Error('Could not send the request.');
+        }
+        throw dbError;
+      }
     });
 
   const accept = (record: FriendRecord) =>
@@ -126,22 +132,34 @@ export function usePeopleSearch(search: string, profileId: string | undefined) {
     }
     setIsSearching(true);
     const timer = setTimeout(async () => {
-      const { data, error: dbError } = await supabase
-        .from('users')
-        .select(PERSON_COLUMNS)
-        .ilike('username', `%${cleaned.replace(/_/g, '\\_')}%`)
-        .neq('id', profileId)
-        .order('username', { ascending: true })
-        .limit(20);
+      const [found, blocks] = await Promise.all([
+        supabase
+          .from('users')
+          .select(PERSON_COLUMNS)
+          .ilike('username', `%${cleaned.replace(/_/g, '\\_')}%`)
+          .neq('id', profileId)
+          .order('username', { ascending: true })
+          .limit(20),
+        // Only your own blocks can be read: leave those people out
+        supabase.from('user_blocks').select('blocked_user_id'),
+      ]);
       if (myRequest !== requestId.current) return;
+      const dbError = found.error ?? blocks.error;
       if (dbError) setError(dbError.message);
-      else setResults((data ?? []) as UserSummary[]);
+      else {
+        const blocked = new Set((blocks.data ?? []).map((b: any) => b.blocked_user_id));
+        setResults(((found.data ?? []) as UserSummary[]).filter((p) => !blocked.has(p.id)));
+      }
       setIsSearching(false);
     }, 250);
     return () => clearTimeout(timer);
   }, [cleaned, isActive, profileId]);
 
-  return { results, isActive, isSearching, error };
+  // After blocking someone
+  const hide = (personId: string) =>
+    setResults((prev) => prev.filter((p) => p.id !== personId));
+
+  return { results, isActive, isSearching, error, hide };
 }
 
 // How many requests are waiting for you. Rechecked each time the screen is shown.

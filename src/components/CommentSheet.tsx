@@ -16,7 +16,10 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { ReportForm } from './ReportForm';
+import { confirmBlock } from './confirmBlock';
+import { useBlockPerson } from '../hooks/useBlocks';
 import { useComments } from '../hooks/useFeed';
+import { findPost } from '../store/feedStore';
 import { colors, MAX_COMMENT_LENGTH } from '../constants/theme';
 
 interface Props {
@@ -27,10 +30,9 @@ interface Props {
 
 // A panel that slides up showing a post's comments and a box to add one
 export function CommentSheet({ postId, profileId, onClose }: Props) {
-  const { comments, isLoading, isSending, error, addComment, removeComment } = useComments(
-    postId,
-    profileId
-  );
+  const { comments, isLoading, isSending, error, addComment, removeComment, removeCommentsBy } =
+    useComments(postId, profileId);
+  const blockPerson = useBlockPerson(profileId);
   const [text, setText] = useState('');
   // The comment being reported. The form shows in place of the list, because a
   // second pop-up on top of this one does not work well on iPhone.
@@ -42,9 +44,22 @@ export function CommentSheet({ postId, profileId, onClose }: Props) {
     setReportId(null);
   }, [postId]);
 
-  function openMenu(commentId: string, name: string) {
+  async function block(userId: string) {
+    // If the check-in is theirs it disappears too, so close the comments
+    const isTheirPost = !!postId && findPost(postId)?.user_id === userId;
+    if (!(await blockPerson(userId))) return;
+    if (isTheirPost) onClose();
+    else removeCommentsBy(userId);
+  }
+
+  function openMenu(commentId: string, userId: string, name: string) {
     Alert.alert('Comment by @' + name, undefined, [
       { text: 'Report', style: 'destructive', onPress: () => setReportId(commentId) },
+      {
+        text: 'Block',
+        style: 'destructive',
+        onPress: () => confirmBlock(name, () => block(userId)),
+      },
       { text: 'Cancel', style: 'cancel' },
     ]);
   }
@@ -103,7 +118,7 @@ export function CommentSheet({ postId, profileId, onClose }: Props) {
                       {!!profileId && item.user_id !== profileId && (
                         <TouchableOpacity
                           style={styles.more}
-                          onPress={() => openMenu(item.id, item.users?.username ?? 'unknown')}
+                          onPress={() => openMenu(item.id, item.user_id, item.users?.username ?? 'unknown')}
                           accessibilityLabel="Comment options"
                         >
                           <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />

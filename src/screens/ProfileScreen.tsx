@@ -127,6 +127,16 @@ export function ProfileScreen() {
         <Text style={styles.chevron}>›</Text>
       </TouchableOpacity>
 
+      <TouchableOpacity
+        style={styles.row}
+        onPress={() => navigation.navigate('Blocked')}
+        accessibilityLabel="Open blocked people"
+      >
+        <Ionicons name="ban" size={22} color={colors.accent} />
+        <Text style={styles.rowLabel}>Blocked people</Text>
+        <Text style={styles.chevron}>›</Text>
+      </TouchableOpacity>
+
       <TouchableOpacity style={styles.signOut} onPress={handleSignOut} disabled={isSigningOut}>
         {isSigningOut ? (
           <ActivityIndicator color={colors.textMuted} />
