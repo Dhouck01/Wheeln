@@ -21,7 +21,7 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 ## App store requirements
 - [x] People agree to the terms in the app
 - [x] Filter for objectionable content (text only; review the word list now and then)
-- [ ] A way to be told about new reports, and a habit of acting on them quickly
+- [x] A way to be told about new reports (email alerts via Resend). Still needed: a habit of acting on them within 24 hours, as the draft terms promise
 - [ ] Web page for requesting account deletion (Google Play)
 - [ ] App icon, splash image and adaptive icon; update the old `splash` setting in `app.json`
 - [ ] Once subscriptions exist, tell people deleting an account to cancel them separately
