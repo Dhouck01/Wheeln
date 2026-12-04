@@ -227,11 +227,39 @@ export interface TrailRating {
 
 // The screens that sit on top of the tabs
 export type RootStackParamList = {
-  Tabs: undefined;
+  Tabs: { screen?: 'Feed' | 'Search' | 'CheckIn' | 'Rankings' | 'Profile' } | undefined;
   Badges: undefined;
   Friends: undefined;
   Blocked: undefined;
   EditProfile: undefined;
   DeleteAccount: undefined;
   LocationDetail: { locationId: string };
+  PublicProfile: { userId: string };
 };
+
+// Another person's profile page (only columns any signed-in person may read)
+export interface PublicProfile {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+  bio: string | null;
+  total_checkins: number;
+  created_at: string;
+}
+
+// A person's best step on one badge ladder, for their profile page
+export interface PersonLadderBadge {
+  ladderSlug: string;
+  ladderName: string;
+  tier: number; // the highest step they hold
+  totalSteps: number; // steps on the ladder, used to pick the color
+  stepName: string;
+}
+
+// The badges shown on another person's profile page
+export interface PersonBadges {
+  ladders: PersonLadderBadge[]; // ladders they have started, in ladder order
+  special: string[]; // names of one-off badges, like Early Adopter
+  total: number; // everything they have earned
+}

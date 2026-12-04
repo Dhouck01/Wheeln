@@ -16,29 +16,37 @@ interface Props {
   note?: string; // shown instead of buttons, e.g. "Friends"
   busy?: boolean;
   onMore?: () => void; // shows a ⋯ button
+  onOpen?: () => void; // tapping the photo or name opens their profile
 }
 
 // One person with the buttons that apply to them
-export function PersonRow({ person, actions, note, busy, onMore }: Props) {
+export function PersonRow({ person, actions, note, busy, onMore, onOpen }: Props) {
   return (
     <View style={styles.row}>
-      {person.avatar_url ? (
-        <Image source={{ uri: person.avatar_url }} style={styles.avatar} />
-      ) : (
-        <View style={[styles.avatar, styles.avatarFallback]}>
-          <Text style={styles.initial}>{person.username.charAt(0).toUpperCase()}</Text>
-        </View>
-      )}
-      <View style={styles.names}>
-        <Text style={styles.username} numberOfLines={1}>
-          @{person.username}
-        </Text>
-        {person.display_name !== person.username && (
-          <Text style={styles.displayName} numberOfLines={1}>
-            {person.display_name}
-          </Text>
+      <TouchableOpacity
+        style={styles.who}
+        onPress={onOpen}
+        disabled={!onOpen}
+        accessibilityLabel={onOpen ? `Open @${person.username}'s profile` : undefined}
+      >
+        {person.avatar_url ? (
+          <Image source={{ uri: person.avatar_url }} style={styles.avatar} />
+        ) : (
+          <View style={[styles.avatar, styles.avatarFallback]}>
+            <Text style={styles.initial}>{person.username.charAt(0).toUpperCase()}</Text>
+          </View>
         )}
-      </View>
+        <View style={styles.names}>
+          <Text style={styles.username} numberOfLines={1}>
+            @{person.username}
+          </Text>
+          {person.display_name !== person.username && (
+            <Text style={styles.displayName} numberOfLines={1}>
+              {person.display_name}
+            </Text>
+          )}
+        </View>
+      </TouchableOpacity>
 
       {busy ? (
         <ActivityIndicator color={colors.accent} />
@@ -82,6 +90,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 6,
   },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   avatar: { width: 40, height: 40, borderRadius: 20 },
   avatarFallback: { backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   initial: { color: colors.text, fontSize: 18, fontWeight: '800' },

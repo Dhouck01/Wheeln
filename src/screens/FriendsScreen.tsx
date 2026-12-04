@@ -14,6 +14,7 @@ import { PersonAction, PersonRow } from '../components/PersonRow';
 import { confirmBlock } from '../components/confirmBlock';
 import { useBlockPerson } from '../hooks/useBlocks';
 import { useFriends, usePeopleSearch } from '../hooks/useFriends';
+import { useOpenProfile } from '../hooks/useOpenProfile';
 import { useProfile } from '../hooks/useProfile';
 import { colors } from '../constants/theme';
 import { FriendRecord, UserSummary } from '../types';
@@ -27,6 +28,7 @@ export function FriendsScreen() {
   const people = usePeopleSearch(search, profile?.id);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const blockPerson = useBlockPerson(profile?.id);
+  const { openPerson } = useOpenProfile();
 
   function askToBlock(person: UserSummary) {
     confirmBlock(person.username, async () => {
@@ -78,6 +80,7 @@ export function FriendsScreen() {
         note={note}
         busy={busyId === person.id}
         onMore={() => askToBlock(person)}
+        onOpen={() => openPerson(person.id)}
       />
     );
   }
@@ -90,6 +93,7 @@ export function FriendsScreen() {
         actions={actions}
         busy={busyId === record.person.id}
         onMore={() => askToBlock(record.person)}
+        onOpen={() => openPerson(record.person.id)}
       />
     );
   }

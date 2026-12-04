@@ -13,6 +13,10 @@ interface FeedState {
   myPosts: Post[];
   setMyPosts: (posts: Post[]) => void;
   appendMyPosts: (posts: Post[]) => void;
+  // Check-ins on the open profile of another person, kept here for the same reason
+  personPosts: Post[];
+  setPersonPosts: (posts: Post[]) => void;
+  appendPersonPosts: (posts: Post[]) => void;
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   updatePost: (postId: string, changes: Partial<Post>) => void;
@@ -35,9 +39,9 @@ function addNew(list: Post[], more: Post[]): Post[] {
 
 // A loaded post, wherever it is. The place page's copy is the newer one.
 export function findPost(postId: string): Post | undefined {
-  const { posts, placePosts, myPosts } = useFeedStore.getState();
+  const { posts, placePosts, myPosts, personPosts } = useFeedStore.getState();
   const match = (p: Post) => p.id === postId;
-  return placePosts.find(match) ?? myPosts.find(match) ?? posts.find(match);
+  return placePosts.find(match) ?? personPosts.find(match) ?? myPosts.find(match) ?? posts.find(match);
 }
 
 export const useFeedStore = create<FeedState>()((set) => ({
@@ -49,6 +53,9 @@ export const useFeedStore = create<FeedState>()((set) => ({
   myPosts: [],
   setMyPosts: (myPosts) => set({ myPosts }),
   appendMyPosts: (more) => set((state) => ({ myPosts: addNew(state.myPosts, more) })),
+  personPosts: [],
+  setPersonPosts: (personPosts) => set({ personPosts }),
+  appendPersonPosts: (more) => set((state) => ({ personPosts: addNew(state.personPosts, more) })),
   setPosts: (posts) => set({ posts }),
   appendPosts: (more) => set((state) => ({ posts: addNew(state.posts, more) })),
   updatePost: (postId, changes) =>
@@ -58,6 +65,7 @@ export const useFeedStore = create<FeedState>()((set) => ({
         posts: state.posts.map(apply),
         placePosts: state.placePosts.map(apply),
         myPosts: state.myPosts.map(apply),
+        personPosts: state.personPosts.map(apply),
       };
     }),
   removePost: (postId) =>
@@ -67,6 +75,7 @@ export const useFeedStore = create<FeedState>()((set) => ({
         posts: state.posts.filter(keep),
         placePosts: state.placePosts.filter(keep),
         myPosts: state.myPosts.filter(keep),
+        personPosts: state.personPosts.filter(keep),
       };
     }),
   removeUserPosts: (userId) =>
@@ -76,6 +85,7 @@ export const useFeedStore = create<FeedState>()((set) => ({
         posts: state.posts.filter(keep),
         placePosts: state.placePosts.filter(keep),
         myPosts: state.myPosts.filter(keep),
+        personPosts: state.personPosts.filter(keep),
       };
     }),
   setMode: (mode) => set({ mode }),

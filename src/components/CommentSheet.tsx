@@ -19,6 +19,7 @@ import { ReportForm } from './ReportForm';
 import { confirmBlock } from './confirmBlock';
 import { useBlockPerson } from '../hooks/useBlocks';
 import { useComments } from '../hooks/useFeed';
+import { useOpenProfile } from '../hooks/useOpenProfile';
 import { findPost } from '../store/feedStore';
 import { colors, MAX_COMMENT_LENGTH } from '../constants/theme';
 
@@ -33,6 +34,7 @@ export function CommentSheet({ postId, profileId, onClose }: Props) {
   const { comments, isLoading, isSending, error, addComment, removeComment, removeCommentsBy } =
     useComments(postId, profileId);
   const blockPerson = useBlockPerson(profileId);
+  const { openPerson, openMine } = useOpenProfile();
   const [text, setText] = useState('');
   // The comment being reported. The form shows in place of the list, because a
   // second pop-up on top of this one does not work well on iPhone.
@@ -50,6 +52,13 @@ export function CommentSheet({ postId, profileId, onClose }: Props) {
     if (!(await blockPerson(userId))) return;
     if (isTheirPost) onClose();
     else removeCommentsBy(userId);
+  }
+
+  // Closes the sheet first, then opens the page once the sheet has slid away
+  // (opening a screen while a pop-up is still closing can fail on iPhone)
+  function openAuthor(userId: string) {
+    onClose();
+    setTimeout(() => (userId === profileId ? openMine() : openPerson(userId)), 350);
   }
 
   function openMenu(commentId: string, userId: string, name: string) {
@@ -108,7 +117,9 @@ export function CommentSheet({ postId, profileId, onClose }: Props) {
                     <View style={styles.comment}>
                       <View style={styles.commentBody}>
                         <Text style={styles.commentName}>
-                          @{item.users?.username ?? 'unknown'}{' '}
+                          <Text onPress={() => openAuthor(item.user_id)}>
+                            @{item.users?.username ?? 'unknown'}
+                          </Text>{' '}
                           <Text style={styles.commentTime}>
                             {formatDistanceToNowStrict(new Date(item.created_at), { addSuffix: true })}
                           </Text>

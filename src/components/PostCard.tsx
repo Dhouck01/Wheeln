@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { RatingStars } from './RatingStars';
 import { confirmBlock } from './confirmBlock';
+import { useOpenProfile } from '../hooks/useOpenProfile';
 import { colors } from '../constants/theme';
 import { LOCATION_TYPE_LABELS } from '../constants/locationTypes';
 import { Post } from '../types';
@@ -43,6 +44,9 @@ export function PostCard({
   const name = post.users?.username ?? 'unknown';
   const initial = name.charAt(0).toUpperCase();
   const trails = trailLine(post);
+  const { openPerson, openMine } = useOpenProfile();
+  // Only your own posts carry the delete button
+  const openAuthor = () => (onDelete ? openMine() : openPerson(post.user_id));
 
   function confirmDelete() {
     Alert.alert('Delete this check-in?', 'This cannot be undone. Badges you earned stay.', [
@@ -66,15 +70,19 @@ export function PostCard({
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        {post.users?.avatar_url ? (
-          <Image source={{ uri: post.users.avatar_url }} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarFallback]}>
-            <Text style={styles.avatarInitial}>{initial}</Text>
-          </View>
-        )}
+        <TouchableOpacity onPress={openAuthor} accessibilityLabel={`Open @${name}'s profile`}>
+          {post.users?.avatar_url ? (
+            <Image source={{ uri: post.users.avatar_url }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              <Text style={styles.avatarInitial}>{initial}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
         <View style={styles.headerText}>
-          <Text style={styles.username}>@{name}</Text>
+          <Text style={styles.username} onPress={openAuthor}>
+            @{name}
+          </Text>
           <Text
             style={[styles.location, onOpenLocation && post.locations && styles.locationLink]}
             numberOfLines={1}
