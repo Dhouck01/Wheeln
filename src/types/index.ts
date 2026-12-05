@@ -125,6 +125,19 @@ export interface RankedLocation {
 
 export type RankingKind = 'rating' | 'difficulty' | 'popularity';
 
+// A place suggested for the signed-in person (the database function my_recommendations)
+export interface Recommendation {
+  id: string;
+  name: string;
+  type: LocationType;
+  city: string | null;
+  state: string | null;
+  avg_rating: number;
+  total_checkins: number;
+  matches_type: boolean; // a type they check in at a lot
+  matches_state: boolean; // a state they check in at
+}
+
 // A row of the `comments` table, joined with its user
 export type ReportReason = 'offensive' | 'spam' | 'unsafe' | 'other';
 

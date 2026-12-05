@@ -13,6 +13,7 @@ export const colors = {
 
 export const TAB_BAR_HEIGHT = 60;
 export const FEED_PAGE_SIZE = 20;
+export const RECOMMENDATION_CARD_WIDTH = 250; // width of one card in the Feed's 'Places for you' strip
 export const RANKINGS_MIN_CHECKINS = 3; // a place needs this many check-ins to be ranked
 export const RANKINGS_LIMIT = 50;
 export const CHECKIN_PHOTO_WIDTH = 1080; // check-in photos are shrunk to this width before upload

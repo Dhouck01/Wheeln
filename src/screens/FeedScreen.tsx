@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   RefreshControl,
   StyleSheet,
   Text,
@@ -12,11 +13,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { PostCard } from '../components/PostCard';
+import { RecommendationCard } from '../components/RecommendationCard';
 import { ReportSheet } from '../components/ReportSheet';
 import { useBlockPerson } from '../hooks/useBlocks';
 import { CommentSheet } from '../components/CommentSheet';
 import { useFeed } from '../hooks/useFeed';
 import { useProfile } from '../hooks/useProfile';
+import { useRecommendations } from '../hooks/useRecommendations';
 import { colors } from '../constants/theme';
 import { FeedMode, RootStackParamList } from '../types';
 
@@ -44,6 +47,7 @@ export function FeedScreen() {
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
   const blockPerson = useBlockPerson(profile?.id);
+  const recommendations = useRecommendations(profile?.id);
 
   const shownError = profileError || error;
 
@@ -106,13 +110,36 @@ export function FeedScreen() {
               onOpenLocation={(locationId) => navigation.navigate('LocationDetail', { locationId })}
             />
           )}
+          ListHeaderComponent={
+            recommendations.places.length > 0 ? (
+              <View style={styles.recommended}>
+                <Text style={styles.recommendedTitle}>Places for you</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.recommendedList}
+                >
+                  {recommendations.places.map((place) => (
+                    <RecommendationCard
+                      key={place.id}
+                      place={place}
+                      onPress={() => navigation.navigate('LocationDetail', { locationId: place.id })}
+                    />
+                  ))}
+                </ScrollView>
+              </View>
+            ) : undefined
+          }
           contentContainerStyle={styles.list}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
-              onRefresh={refresh}
+              onRefresh={() => {
+                refresh();
+                recommendations.reload();
+              }}
               tintColor={colors.accent}
               colors={[colors.accent]}
             />
@@ -156,6 +183,15 @@ const styles = StyleSheet.create({
   spinner: { marginTop: 48 },
   list: { paddingTop: 4, paddingBottom: 24, flexGrow: 1 },
   footer: { marginVertical: 16 },
+  recommended: { marginBottom: 14 },
+  recommendedTitle: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '800',
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  recommendedList: { paddingHorizontal: 12 },
   centerBox: { alignItems: 'center', paddingHorizontal: 32, marginTop: 64 },
   emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800', marginBottom: 6 },
   emptyText: { color: colors.textMuted, fontSize: 15, textAlign: 'center' },
