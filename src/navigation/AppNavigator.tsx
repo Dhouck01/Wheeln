@@ -13,6 +13,7 @@ import { EditProfileScreen } from '../screens/EditProfileScreen';
 import { FriendsScreen } from '../screens/FriendsScreen';
 import { LocationDetailScreen } from '../screens/LocationDetailScreen';
 import { PublicProfileScreen } from '../screens/PublicProfileScreen';
+import { SuggestPlaceScreen } from '../screens/SuggestPlaceScreen';
 import { TabNavigator } from './TabNavigator';
 import { colors } from '../constants/theme';
 import { RootStackParamList } from '../types';
@@ -54,6 +55,7 @@ export function AppNavigator() {
           <Stack.Screen name="Blocked" component={BlockedScreen} options={{ title: 'Blocked people' }} />
           <Stack.Screen name="LocationDetail" component={LocationDetailScreen} options={{ title: 'Place' }} />
           <Stack.Screen name="PublicProfile" component={PublicProfileScreen} options={{ title: 'Profile' }} />
+          <Stack.Screen name="SuggestPlace" component={SuggestPlaceScreen} options={{ title: 'Suggest a place' }} />
         </Stack.Navigator>
       ) : (
         <AuthScreen />

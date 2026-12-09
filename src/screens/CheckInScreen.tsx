@@ -71,7 +71,11 @@ export function CheckInScreen() {
           <Text style={styles.pageTitle}>Check In</Text>
 
           <Text style={styles.sectionTitle}>1. Where are you?</Text>
-          <LocationPicker selected={location} onSelect={handleSelectLocation} />
+          <LocationPicker
+            selected={location}
+            onSelect={handleSelectLocation}
+            onSuggest={() => navigation.navigate('SuggestPlace')}
+          />
 
           {location && (
             <View>

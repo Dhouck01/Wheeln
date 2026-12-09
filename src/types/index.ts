@@ -248,7 +248,11 @@ export type RootStackParamList = {
   DeleteAccount: undefined;
   LocationDetail: { locationId: string };
   PublicProfile: { userId: string };
+  SuggestPlace: undefined;
 };
+
+// Why someone reports a problem with a place
+export type PlaceReportReason = 'closed' | 'wrong_info' | 'duplicate' | 'other';
 
 // Another person's profile page (only columns any signed-in person may read)
 export interface PublicProfile {

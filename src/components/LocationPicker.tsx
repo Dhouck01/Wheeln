@@ -8,6 +8,7 @@ import { LocationSummary } from '../types';
 interface Props {
   selected: LocationSummary | null;
   onSelect: (location: LocationSummary | null) => void;
+  onSuggest?: () => void; // opens the "Suggest a place" screen
 }
 
 // "Off-road Park · Oliver Springs, TN" so places with similar names can be told apart
@@ -18,7 +19,7 @@ function detailLine(location: LocationSummary): string {
 }
 
 // Search box plus a short list of matching places. Once one is chosen it shows as a card.
-export function LocationPicker({ selected, onSelect }: Props) {
+export function LocationPicker({ selected, onSelect, onSuggest }: Props) {
   const [search, setSearch] = useState('');
   const { results, isLoading, error } = useLocationSearch(selected ? '' : search);
 
@@ -64,6 +65,11 @@ export function LocationPicker({ selected, onSelect }: Props) {
           </TouchableOpacity>
         ))
       )}
+      {onSuggest && (
+        <TouchableOpacity onPress={onSuggest}>
+          <Text style={styles.suggest}>Can't find it? Suggest a place</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -104,4 +110,5 @@ const styles = StyleSheet.create({
   empty: { color: colors.textMuted, fontSize: 14, textAlign: 'center', marginTop: 12 },
   error: { color: colors.error, fontSize: 14, marginBottom: 8 },
   spinner: { marginTop: 16 },
+  suggest: { color: colors.accent, fontSize: 14, fontWeight: '700', textAlign: 'center', paddingVertical: 14 },
 });

@@ -8,6 +8,7 @@ interface Props {
   selected: string | null; // two-letter code, null = all states
   onSelect: (code: string | null) => void;
   onClose: () => void;
+  allowAll?: boolean; // show the "All states" choice (default yes)
 }
 
 const OPTIONS: { code: string | null; name: string }[] = [
@@ -16,7 +17,8 @@ const OPTIONS: { code: string | null; name: string }[] = [
 ];
 
 // A panel that slides up with the list of states
-export function StatePicker({ visible, selected, onSelect, onClose }: Props) {
+export function StatePicker({ visible, selected, onSelect, onClose, allowAll = true }: Props) {
+  const options = allowAll ? OPTIONS : OPTIONS.slice(1);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
@@ -29,7 +31,7 @@ export function StatePicker({ visible, selected, onSelect, onClose }: Props) {
             </TouchableOpacity>
           </View>
           <FlatList
-            data={OPTIONS}
+            data={options}
             keyExtractor={(o) => o.code ?? 'all'}
             renderItem={({ item }) => (
               <TouchableOpacity

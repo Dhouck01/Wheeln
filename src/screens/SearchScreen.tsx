@@ -102,7 +102,12 @@ export function SearchScreen() {
             error === '' ? <Text style={styles.empty}>No places match.</Text> : undefined
           }
           ListFooterComponent={
-            isLoadingMore ? <ActivityIndicator color={colors.accent} style={styles.footer} /> : undefined
+            <View>
+              {isLoadingMore && <ActivityIndicator color={colors.accent} style={styles.footer} />}
+              <TouchableOpacity onPress={() => navigation.navigate('SuggestPlace')}>
+                <Text style={styles.suggest}>Can't find it? Suggest a place</Text>
+              </TouchableOpacity>
+            </View>
           }
         />
       )}
@@ -159,4 +164,5 @@ const styles = StyleSheet.create({
   footer: { marginVertical: 16 },
   list: { paddingBottom: 24, flexGrow: 1 },
   empty: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginTop: 48 },
+  suggest: { color: colors.accent, fontSize: 15, fontWeight: '700', textAlign: 'center', padding: 20 },
 });

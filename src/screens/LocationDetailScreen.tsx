@@ -12,6 +12,7 @@ import {
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { CommentSheet } from '../components/CommentSheet';
 import { PostCard } from '../components/PostCard';
+import { PlaceReportSheet } from '../components/PlaceReportSheet';
 import { ReportSheet } from '../components/ReportSheet';
 import { useBlockPerson } from '../hooks/useBlocks';
 import { statsLine } from '../components/TrailPicker';
@@ -91,6 +92,7 @@ export function LocationDetailScreen({ route }: Props) {
   const [showAllTrails, setShowAllTrails] = useState(false);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
+  const [isReportingPlace, setIsReportingPlace] = useState(false);
   const blockPerson = useBlockPerson(profile?.id);
 
   const shownError = profileError || error;
@@ -171,6 +173,15 @@ export function LocationDetailScreen({ route }: Props) {
     </View>
   );
 
+  const footer = (
+    <View>
+      {isLoadingMore && <ActivityIndicator color={colors.accent} style={styles.footer} />}
+      <TouchableOpacity onPress={() => setIsReportingPlace(true)}>
+        <Text style={styles.reportPlace}>Report a problem with this place</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   return (
     <View style={styles.screen}>
       <FlatList
@@ -194,9 +205,7 @@ export function LocationDetailScreen({ route }: Props) {
             <Text style={[styles.empty, styles.noPosts]}>Nobody has checked in here yet.</Text>
           )
         }
-        ListFooterComponent={
-          isLoadingMore ? <ActivityIndicator color={colors.accent} style={styles.footer} /> : undefined
-        }
+        ListFooterComponent={footer}
         contentContainerStyle={styles.list}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
@@ -219,6 +228,13 @@ export function LocationDetailScreen({ route }: Props) {
         postId={reportPostId}
         profileId={profile?.id}
         onClose={() => setReportPostId(null)}
+      />
+      <PlaceReportSheet
+        visible={isReportingPlace}
+        locationId={place.id}
+        placeName={place.name}
+        profileId={profile?.id}
+        onClose={() => setIsReportingPlace(false)}
       />
     </View>
   );
@@ -256,4 +272,5 @@ const styles = StyleSheet.create({
   empty: { color: colors.textMuted, fontSize: 14 },
   noPosts: { paddingHorizontal: 16 },
   error: { color: colors.error, fontSize: 14, textAlign: 'center', padding: 16 },
+  reportPlace: { color: colors.textMuted, fontSize: 13, textAlign: 'center', padding: 20 },
 });
