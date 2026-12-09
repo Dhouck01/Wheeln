@@ -249,6 +249,7 @@ export type RootStackParamList = {
   LocationDetail: { locationId: string };
   PublicProfile: { userId: string };
   SuggestPlace: undefined;
+  SavedPlaces: undefined;
 };
 
 // Why someone reports a problem with a place

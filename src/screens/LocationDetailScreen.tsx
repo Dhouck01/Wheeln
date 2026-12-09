@@ -14,6 +14,7 @@ import { CommentSheet } from '../components/CommentSheet';
 import { PostCard } from '../components/PostCard';
 import { PlaceReportSheet } from '../components/PlaceReportSheet';
 import { ReportSheet } from '../components/ReportSheet';
+import { SaveButton } from '../components/SaveButton';
 import { useBlockPerson } from '../hooks/useBlocks';
 import { statsLine } from '../components/TrailPicker';
 import { useCourses } from '../hooks/useCourses';
@@ -40,7 +41,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function PlaceHeader({ place }: { place: PlaceDetail }) {
+function PlaceHeader({ place, profileId }: { place: PlaceDetail; profileId: string | undefined }) {
   const where = [place.address, place.city, place.state].filter(Boolean).join(', ');
   const count = place.total_checkins;
 
@@ -59,6 +60,8 @@ function PlaceHeader({ place }: { place: PlaceDetail }) {
           {place.website}
         </Text>
       )}
+
+      <SaveButton locationId={place.id} profileId={profileId} />
 
       {count === 0 ? (
         <Text style={styles.noStats}>No check-ins yet</Text>
@@ -129,7 +132,7 @@ export function LocationDetailScreen({ route }: Props) {
 
   const header = (
     <View>
-      <PlaceHeader place={place} />
+      <PlaceHeader place={place} profileId={profile?.id} />
 
       {shownError !== '' && (
         <TouchableOpacity onPress={reload}>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SaveButton } from './SaveButton';
 import { LOCATION_TYPE_LABELS } from '../constants/locationTypes';
 import { RECOMMENDATION_CARD_WIDTH, colors } from '../constants/theme';
 import { Recommendation } from '../types';
@@ -7,6 +8,7 @@ import { Recommendation } from '../types';
 interface Props {
   place: Recommendation;
   onPress: () => void;
+  profileId: string | undefined;
 }
 
 // Why this place was picked, in plain words
@@ -21,7 +23,7 @@ export function reasonFor(place: Recommendation): string {
 }
 
 // One card in the Feed's "Places for you" strip
-export function RecommendationCard({ place, onPress }: Props) {
+export function RecommendationCard({ place, onPress, profileId }: Props) {
   const where = [place.city, place.state].filter(Boolean).join(', ');
   const count = place.total_checkins;
 
@@ -57,6 +59,7 @@ export function RecommendationCard({ place, onPress }: Props) {
       <Text style={styles.reason} numberOfLines={2}>
         {reasonFor(place)}
       </Text>
+      <SaveButton locationId={place.id} profileId={profileId} compact />
     </TouchableOpacity>
   );
 }

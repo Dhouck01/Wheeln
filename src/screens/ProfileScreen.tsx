@@ -20,6 +20,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useBadgeCount } from '../hooks/useBadges';
 import { useFriendRequestCount } from '../hooks/useFriends';
 import { useMyPosts, useMyProfile } from '../hooks/useMyProfile';
+import { useSavedPlaces } from '../hooks/useSavedPlaces';
 import { colors } from '../constants/theme';
 import { PRIVACY_URL, TERMS_URL } from '../constants/legal';
 import { emailSupport, openWebPage } from '../lib/links';
@@ -47,6 +48,7 @@ export function ProfileScreen() {
   } = useMyPosts(profile?.id);
   const { count: badgeCount, reload: reloadBadges } = useBadgeCount();
   const requestCount = useFriendRequestCount(profile?.id);
+  const { count: savedCount } = useSavedPlaces(profile?.id);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -132,6 +134,17 @@ export function ProfileScreen() {
         <Ionicons name="ribbon" size={22} color={colors.accent} />
         <Text style={styles.rowLabel}>Badges</Text>
         <Text style={styles.rowDetail}>{badgeCount === null ? '' : `${badgeCount} earned`}</Text>
+        <Text style={styles.chevron}>›</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.row}
+        onPress={() => navigation.navigate('SavedPlaces')}
+        accessibilityLabel="Open places I want to go"
+      >
+        <Ionicons name="bookmark" size={22} color={colors.accent} />
+        <Text style={styles.rowLabel}>Places I want to go</Text>
+        <Text style={styles.rowDetail}>{savedCount === null ? '' : `${savedCount} saved`}</Text>
         <Text style={styles.chevron}>›</Text>
       </TouchableOpacity>
 

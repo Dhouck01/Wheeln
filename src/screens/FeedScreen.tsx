@@ -123,6 +123,7 @@ export function FeedScreen() {
                     <RecommendationCard
                       key={place.id}
                       place={place}
+                      profileId={profile?.id}
                       onPress={() => navigation.navigate('LocationDetail', { locationId: place.id })}
                     />
                   ))}
