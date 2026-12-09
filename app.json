@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0D0D0D"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.wheeln.app"
@@ -18,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0D0D0D"
+        "backgroundColor": "#8A7556"
       },
       "package": "com.wheeln.app"
     },
@@ -28,6 +23,15 @@
         {
           "photosPermission": "Wheeln needs your photos so you can attach one to a check-in.",
           "cameraPermission": "Wheeln needs your camera so you can take a photo for a check-in."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#8A7556"
         }
       ]
     ],

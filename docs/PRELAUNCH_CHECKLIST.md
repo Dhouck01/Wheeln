@@ -23,7 +23,8 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 - [x] Filter for objectionable content (text only; review the word list now and then)
 - [x] A way to be told about new reports (email alerts via Resend). Still needed: a habit of acting on them within 24 hours, as the draft terms promise
 - [ ] Web page for requesting account deletion (Google Play)
-- [ ] App icon, splash image and adaptive icon; update the old `splash` setting in `app.json`
+- [x] App icon, splash image and adaptive icon (placeholder artwork; replace with a designed logo if wanted; check on the first development build)
+- [ ] Remove the unused Android RECORD_AUDIO permission (added by expo-image-picker) before store submission
 - [ ] Once subscriptions exist, tell people deleting an account to cancel them separately
 
 ## Before the organizer portal opens
