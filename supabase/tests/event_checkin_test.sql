@@ -1,5 +1,5 @@
 -- ============================================================
---  WHEELN — Test for 20261216000000_event_checkin.sql
+--  WHEELN — Test for 20261216000000_event_checkin.sql and 20261217000000_event_checkin_post.sql
 --
 --  Paste the whole file into the Supabase SQL editor and run it. It ends with
 --  an error on purpose: the message is the report (every line should start
@@ -13,6 +13,7 @@ DECLARE
   v_today date := (now() AT TIME ZONE 'America/New_York')::date;
   v_ok uuid; v_nobadge uuid; v_future uuid; v_past uuid; v_expired uuid; v_pending uuid; v_cancelled uuid;
   v_badge uuid;
+  v_loc uuid := gen_random_uuid();
   v_call text := $q$SELECT public.checkin_to_event(%L::uuid)$q$;
   steps   text[];
   i       integer;
@@ -25,6 +26,8 @@ BEGIN
     (v_tu1, v_auth1, 'zz-ev-1@example.invalid', 'zz_ev_1', 'Zz Ev 1'),
     (v_tu2, v_auth2, 'zz-ev-2@example.invalid', 'zz_ev_2', 'Zz Ev 2');
 
+  INSERT INTO public.locations (id, name, type, state, latitude, longitude, admin_approved)
+    VALUES (v_loc, 'Zz Ev Place', 'track', 'TN', 36, -84, true);
   INSERT INTO public.events (organizer_email, event_name, event_date, package_type, status)
     VALUES ('zz@example.invalid', 'Zz Ev OK', v_today, 'starter', 'active') RETURNING id INTO v_ok;
   INSERT INTO public.events (organizer_email, event_name, event_date, package_type, status)
@@ -57,6 +60,35 @@ BEGIN
       format($q$SELECT count(*) = 1 FROM public.user_badges WHERE user_id = %L AND badge_id = %L$q$, v_tu1, v_badge), 'TRUE',
     'my badge count went up to 1',
       format($q$SELECT badge_count = 1 FROM public.users WHERE id = %L$q$, v_tu1), 'TRUE',
+    'the scan made an event post: no photo, no ratings, no place, with the event name',
+      format($q$SELECT count(*) = 1 FROM public.posts WHERE user_id = %L AND event_id = %L AND is_event_checkin
+                  AND photo_url IS NULL AND star_rating IS NULL AND difficulty_rating IS NULL
+                  AND location_id IS NULL AND event_name = 'Zz Ev OK' AND is_deleted = false$q$, v_tu1, v_ok), 'TRUE',
+    'the badge and the event check-in are linked to that post',
+      format($q$SELECT (SELECT count(*) FROM public.user_badges ub JOIN public.posts p ON p.id = ub.post_id
+                          WHERE ub.user_id = %L AND ub.badge_id = %L AND p.event_id = %L) = 1
+                    AND (SELECT count(*) FROM public.event_checkins ec JOIN public.posts p ON p.id = ec.post_id
+                          WHERE ec.user_id = %L AND ec.event_id = %L) = 1$q$, v_tu1, v_badge, v_ok, v_tu1, v_ok), 'TRUE',
+    'an event post does not count in my check-in number',
+      format($q$SELECT total_checkins = 0 FROM public.users WHERE id = %L$q$, v_tu1), 'TRUE',
+    'a post without a photo is refused (the app cannot make an event post)',
+      format($q$INSERT INTO public.posts (user_id, location_id, message, star_rating, difficulty_rating, is_event_checkin, event_name)
+                  VALUES (%L, %L, 'zz-ev-nophoto', 3, 3, true, 'Fake')$q$, v_tu1, v_loc), 'posts_normal_or_event',
+    'a normal check-in works, and a made-up event name is wiped',
+      format($q$INSERT INTO public.posts (user_id, location_id, photo_url, message, star_rating, difficulty_rating, event_name)
+                  VALUES (%L, %L, 'https://example.invalid/e.jpg', 'zz-ev-real', 4, 3, 'Fake')$q$, v_tu1, v_loc), '',
+    'the normal post has no event name and is not an event post',
+      $q$SELECT event_name IS NULL AND is_event_checkin = false FROM public.posts WHERE message = 'zz-ev-real'$q$, 'TRUE',
+    'the place counted only the real check-in',
+      format($q$SELECT total_checkins = 1 FROM public.locations WHERE id = %L$q$, v_loc), 'TRUE',
+    'my check-in number counts only the real check-in',
+      format($q$SELECT total_checkins = 1 FROM public.users WHERE id = %L$q$, v_tu1), 'TRUE',
+    'I can edit the message of my event post',
+      format($q$UPDATE public.posts SET message = 'see you there' WHERE user_id = %L AND event_id = %L$q$, v_tu1, v_ok), '',
+    'but I cannot change its event name',
+      format($q$UPDATE public.posts SET event_name = 'Other' WHERE user_id = %L AND event_id = %L$q$, v_tu1, v_ok), 'Only the message',
+    'but I cannot turn it into a normal post',
+      format($q$UPDATE public.posts SET is_event_checkin = false WHERE user_id = %L AND event_id = %L$q$, v_tu1, v_ok), 'Only the message',
     'an event from yesterday (the day-after window) with no badge works',
       format($q$SELECT (public.checkin_to_event(%L) IS NOT NULL)$q$, v_nobadge), 'TRUE',
     'scanning the same event again is refused',
@@ -66,6 +98,14 @@ BEGIN
     'that scan is recorded and gave no extra badge',
       format($q$SELECT count(*) = 1 FROM public.event_checkins WHERE event_id = %L AND user_id = %L$q$, v_nobadge, v_tu1), 'TRUE',
 
+    'I can delete my event post',
+      format($q$SELECT public.delete_my_post(id) FROM public.posts WHERE user_id = %L AND event_id = %L$q$, v_tu1, v_ok), '',
+    'it is hidden, but my check-in number and the place are unchanged',
+      format($q$SELECT (SELECT is_deleted FROM public.posts WHERE user_id = %L AND event_id = %L)
+                    AND (SELECT total_checkins = 1 FROM public.users WHERE id = %L)
+                    AND (SELECT total_checkins = 1 FROM public.locations WHERE id = %L)$q$, v_tu1, v_ok, v_tu1, v_loc), 'TRUE',
+    'the badge stays after deleting the post',
+      format($q$SELECT count(*) = 1 FROM public.user_badges WHERE user_id = %L AND badge_id = %L$q$, v_tu1, v_badge), 'TRUE',
     'an event that has not started is refused with its date',
       format(v_call, v_future), 'has not started yet',
     'an event two or more days ago is refused',

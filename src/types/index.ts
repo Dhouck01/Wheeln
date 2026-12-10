@@ -95,10 +95,13 @@ export interface Post {
   created_at: string;
   user_id: string;
   location_id: string | null;
-  photo_url: string;
+  // Event check-ins (made by scanning an event QR code) have no photo or ratings
+  photo_url: string | null;
   message: string | null;
-  star_rating: number;
-  difficulty_rating: number;
+  star_rating: number | null;
+  difficulty_rating: number | null;
+  is_event_checkin: boolean;
+  event_name: string | null;
   like_count: number;
   comment_count: number;
   users: UserSummary | null;

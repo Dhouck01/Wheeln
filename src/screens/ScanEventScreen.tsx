@@ -91,6 +91,7 @@ export function ScanEventScreen({ navigation }: Props) {
         <View style={[styles.screen, styles.center]}>
           <Text style={styles.title}>You're checked in!</Text>
           <Text style={styles.body}>{result.eventName}</Text>
+          <Text style={styles.note}>Your check-in is on the Feed.</Text>
           <TouchableOpacity style={styles.button} onPress={() => navigation.goBack()}>
             <Text style={styles.buttonText}>Done</Text>
           </TouchableOpacity>
@@ -139,6 +140,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorText: { color: colors.error, fontSize: 15, textAlign: 'center', marginBottom: 12 },
+  note: { color: colors.textMuted, fontSize: 14, textAlign: 'center', marginBottom: 12 },
   title: { color: colors.accent, fontSize: 24, fontWeight: '900', textAlign: 'center' },
   body: { color: colors.text, fontSize: 16, textAlign: 'center', marginVertical: 12 },
   button: {

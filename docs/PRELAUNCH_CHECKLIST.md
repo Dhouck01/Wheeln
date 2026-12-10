@@ -37,6 +37,7 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 - [ ] Use test ads and sandbox purchases only until launch
 
 ## Events
+- [ ] Re-run every SQL test in `supabase/tests/` once (event posts changed the posts table and two counter triggers)
 - [ ] Privacy page: say the camera is used only to scan event QR codes (nothing is saved)
 - [ ] Event badge artwork (badges are plain hexagons for now)
 

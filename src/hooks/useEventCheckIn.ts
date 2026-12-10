@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import supabase from '../lib/supabase';
+import { useFeedStore } from '../store/feedStore';
 import { NewBadge } from '../types';
 
 export interface EventCheckInResult {
@@ -12,6 +13,7 @@ export interface EventCheckInResult {
 // the badge; this hook only asks and reports back.
 export function useEventCheckIn() {
   const [isWorking, setIsWorking] = useState(false);
+  const requestReload = useFeedStore((s) => s.requestReload);
 
   // Returns the result, or an error message to show the person
   async function checkIn(eventId: string): Promise<{ result?: EventCheckInResult; error?: string }> {
@@ -19,6 +21,7 @@ export function useEventCheckIn() {
     try {
       const { data, error } = await supabase.rpc('checkin_to_event', { p_event_id: eventId });
       if (error) return { error: error.message };
+      requestReload(); // the Feed reloads so the event post shows at the top
       const answer = data as {
         event_name: string;
         badge: { id: string; name: string; description: string } | null;

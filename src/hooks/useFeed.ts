@@ -7,7 +7,7 @@ import { Comment, FeedMode, Post } from '../types';
 
 // Which columns we ask the database for, including the joined user and location
 const POST_COLUMNS =
-  'id, created_at, user_id, location_id, photo_url, message, star_rating, difficulty_rating, like_count, comment_count, ' +
+  'id, created_at, user_id, location_id, photo_url, message, star_rating, difficulty_rating, is_event_checkin, event_name, like_count, comment_count, ' +
   'users(id, username, display_name, avatar_url), locations(id, name, type), ' +
   'post_courses(courses(name))';
 

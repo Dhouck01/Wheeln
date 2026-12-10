@@ -2,9 +2,11 @@ import React from 'react';
 import { Alert, View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDistanceToNowStrict } from 'date-fns';
+import { BadgeIcon } from './BadgeIcon';
 import { RatingStars } from './RatingStars';
 import { confirmBlock } from './confirmBlock';
 import { useOpenProfile } from '../hooks/useOpenProfile';
+import { BADGE_COLORS, SPECIAL_BADGE_ICON } from '../constants/badges';
 import { colors } from '../constants/theme';
 import { LOCATION_TYPE_LABELS } from '../constants/locationTypes';
 import { Post } from '../types';
@@ -67,6 +69,8 @@ export function PostCard({
     ]);
   }
 
+  const isEvent = post.is_event_checkin;
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -83,24 +87,35 @@ export function PostCard({
           <Text style={styles.username} onPress={openAuthor}>
             @{name}
           </Text>
-          <Text
-            style={[styles.location, onOpenLocation && post.locations && styles.locationLink]}
-            numberOfLines={1}
-            onPress={
-              onOpenLocation && post.locations
-                ? () => onOpenLocation(post.locations!.id)
-                : undefined
-            }
-          >
-            {post.locations?.name ?? 'Unknown location'}
-          </Text>
+          {isEvent ? (
+            <Text style={styles.location} numberOfLines={1}>
+              {post.event_name ?? 'Event'}
+            </Text>
+          ) : (
+            <Text
+              style={[styles.location, onOpenLocation && post.locations && styles.locationLink]}
+              numberOfLines={1}
+              onPress={
+                onOpenLocation && post.locations
+                  ? () => onOpenLocation(post.locations!.id)
+                  : undefined
+              }
+            >
+              {post.locations?.name ?? 'Unknown location'}
+            </Text>
+          )}
           {trails !== '' && (
             <Text style={styles.trails} numberOfLines={2}>
               {trails}
             </Text>
           )}
         </View>
-        {post.locations && (
+        {isEvent && (
+          <View style={styles.typeBadge}>
+            <Text style={styles.typeBadgeText}>Event</Text>
+          </View>
+        )}
+        {!isEvent && post.locations && (
           <View style={styles.typeBadge}>
             <Text style={styles.typeBadgeText}>{LOCATION_TYPE_LABELS[post.locations.type]}</Text>
           </View>
@@ -125,13 +140,25 @@ export function PostCard({
         )}
       </View>
 
-      <Image source={{ uri: post.photo_url }} style={styles.photo} resizeMode="cover" />
+      {isEvent ? (
+        <View style={styles.eventPanel}>
+          <BadgeIcon icon={SPECIAL_BADGE_ICON} color={BADGE_COLORS.gold} size={84} />
+          <Text style={styles.eventName}>{post.event_name ?? 'Event'}</Text>
+          <Text style={styles.eventLabel}>Event check-in</Text>
+        </View>
+      ) : (
+        !!post.photo_url && (
+          <Image source={{ uri: post.photo_url }} style={styles.photo} resizeMode="cover" />
+        )
+      )}
 
       <View style={styles.body}>
-        <View style={styles.ratings}>
-          <RatingStars label="Rating" value={post.star_rating} />
-          <RatingStars label="Difficulty" value={post.difficulty_rating} />
-        </View>
+        {!isEvent && post.star_rating !== null && post.difficulty_rating !== null && (
+          <View style={styles.ratings}>
+            <RatingStars label="Rating" value={post.star_rating} />
+            <RatingStars label="Difficulty" value={post.difficulty_rating} />
+          </View>
+        )}
 
         {!!post.message && <Text style={styles.message}>{post.message}</Text>}
 
@@ -193,6 +220,15 @@ const styles = StyleSheet.create({
   // Also used by the ⋯ button
   delete: { paddingLeft: 12, paddingVertical: 8 },
   photo: { width: '100%', aspectRatio: 1, backgroundColor: colors.border },
+  eventPanel: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+    backgroundColor: colors.background,
+  },
+  eventName: { color: colors.text, fontSize: 20, fontWeight: '900', marginTop: 12, textAlign: 'center' },
+  eventLabel: { color: colors.accent, fontSize: 13, fontWeight: '700', marginTop: 4 },
   body: { padding: 12 },
   ratings: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
   message: { color: colors.text, fontSize: 15, lineHeight: 21, marginBottom: 10 },
