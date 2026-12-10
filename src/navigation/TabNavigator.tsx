@@ -6,6 +6,7 @@ import { FeedScreen } from '../screens/FeedScreen';
 import { RankingsScreen } from '../screens/RankingsScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { CheckInScreen } from '../screens/CheckInScreen';
+import { useSubscriptionSync } from '../hooks/useSubscription';
 import { colors, TAB_BAR_HEIGHT } from '../constants/theme';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -20,6 +21,7 @@ function tabIcon(active: IconName, inactive: IconName) {
 }
 
 export function TabNavigator() {
+  useSubscriptionSync(); // checks whether this person is a subscriber (no ads)
   return (
     <Tab.Navigator
       screenOptions={{

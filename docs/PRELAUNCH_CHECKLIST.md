@@ -27,6 +27,15 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 - [ ] Remove the unused Android RECORD_AUDIO permission (added by expo-image-picker) before store submission
 - [ ] Once subscriptions exist, tell people deleting an account to cancel them separately
 
+## Ads and the subscription (stage 2, needs a development build)
+- [ ] Accounts: Apple Developer, Google Play Console, AdMob, RevenueCat; create the $1/month product in both stores
+- [ ] Install react-native-google-mobile-ads and react-native-purchases (RevenueCat); replace the placeholders in `AdBanner.tsx`, `InterstitialAd.tsx` and the Coming soon button in `SubscribeScreen.tsx`
+- [ ] Deploy `supabase/functions/revenuecat-webhook` (steps at the top of that file); set RevenueCat app user id to the login id
+- [ ] A Restore purchases button (Apple requires it) and subscription terms shown before buying (price, renewal, how to cancel)
+- [ ] Ad consent screen for the EU/UK and California; Apple tracking prompt (App Tracking Transparency) and privacy answers for both stores
+- [ ] Update the privacy page: Google AdMob and RevenueCat, and what they collect
+- [ ] Use test ads and sandbox purchases only until launch
+
 ## Before the organizer portal opens
 - [ ] Turn Supabase email confirmation ON
 - [ ] Stop featured events exposing `organizer_email` and Stripe ids

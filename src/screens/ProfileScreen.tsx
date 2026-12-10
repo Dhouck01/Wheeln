@@ -21,6 +21,8 @@ import { useBadgeCount } from '../hooks/useBadges';
 import { useFriendRequestCount } from '../hooks/useFriends';
 import { useMyPosts, useMyProfile } from '../hooks/useMyProfile';
 import { useSavedPlaces } from '../hooks/useSavedPlaces';
+import { useSubscription } from '../hooks/useSubscription';
+import { SUBSCRIPTION_PRICE_LABEL } from '../constants/ads';
 import { colors } from '../constants/theme';
 import { PRIVACY_URL, TERMS_URL } from '../constants/legal';
 import { emailSupport, openWebPage } from '../lib/links';
@@ -49,6 +51,7 @@ export function ProfileScreen() {
   const { count: badgeCount, reload: reloadBadges } = useBadgeCount();
   const requestCount = useFriendRequestCount(profile?.id);
   const { count: savedCount } = useSavedPlaces(profile?.id);
+  const { isPremium, reload: reloadSubscription } = useSubscription();
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -59,7 +62,8 @@ export function ProfileScreen() {
     useCallback(() => {
       reloadProfile();
       reloadBadges();
-    }, [reloadProfile, reloadBadges])
+      reloadSubscription();
+    }, [reloadProfile, reloadBadges, reloadSubscription])
   );
 
   async function handleRefresh() {
@@ -145,6 +149,17 @@ export function ProfileScreen() {
         <Ionicons name="bookmark" size={22} color={colors.accent} />
         <Text style={styles.rowLabel}>Places I want to go</Text>
         <Text style={styles.rowDetail}>{savedCount === null ? '' : `${savedCount} saved`}</Text>
+        <Text style={styles.chevron}>›</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.row}
+        onPress={() => navigation.navigate('Subscribe')}
+        accessibilityLabel="Remove ads"
+      >
+        <Ionicons name="star" size={22} color={colors.accent} />
+        <Text style={styles.rowLabel}>Remove ads</Text>
+        <Text style={styles.rowDetail}>{isPremium ? 'Subscribed' : SUBSCRIPTION_PRICE_LABEL}</Text>
         <Text style={styles.chevron}>›</Text>
       </TouchableOpacity>
 

@@ -250,7 +250,11 @@ export type RootStackParamList = {
   PublicProfile: { userId: string };
   SuggestPlace: undefined;
   SavedPlaces: undefined;
+  Subscribe: undefined;
 };
+
+// A person's subscription status (matches the database)
+export type SubscriptionStatus = 'free' | 'active' | 'cancelled' | 'past_due';
 
 // Why someone reports a problem with a place
 export type PlaceReportReason = 'closed' | 'wrong_info' | 'duplicate' | 'other';

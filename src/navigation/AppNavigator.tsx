@@ -14,6 +14,7 @@ import { FriendsScreen } from '../screens/FriendsScreen';
 import { LocationDetailScreen } from '../screens/LocationDetailScreen';
 import { PublicProfileScreen } from '../screens/PublicProfileScreen';
 import { SavedPlacesScreen } from '../screens/SavedPlacesScreen';
+import { SubscribeScreen } from '../screens/SubscribeScreen';
 import { SuggestPlaceScreen } from '../screens/SuggestPlaceScreen';
 import { TabNavigator } from './TabNavigator';
 import { colors } from '../constants/theme';
@@ -58,6 +59,7 @@ export function AppNavigator() {
           <Stack.Screen name="PublicProfile" component={PublicProfileScreen} options={{ title: 'Profile' }} />
           <Stack.Screen name="SuggestPlace" component={SuggestPlaceScreen} options={{ title: 'Suggest a place' }} />
           <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={{ title: 'Places I want to go' }} />
+          <Stack.Screen name="Subscribe" component={SubscribeScreen} options={{ title: 'Remove ads' }} />
         </Stack.Navigator>
       ) : (
         <AuthScreen />

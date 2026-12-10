@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { AdBanner } from '../components/AdBanner';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -90,6 +91,7 @@ export function RankingsScreen() {
           }
         />
       )}
+      <AdBanner />
     </SafeAreaView>
   );
 }

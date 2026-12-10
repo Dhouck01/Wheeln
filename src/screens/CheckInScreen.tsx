@@ -14,10 +14,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { BadgeEarnedSheet } from '../components/BadgeEarnedSheet';
+import { InterstitialAd } from '../components/InterstitialAd';
 import { LocationPicker } from '../components/LocationPicker';
 import { RatingInput } from '../components/RatingInput';
 import { TrailPicker } from '../components/TrailPicker';
 import { useCheckIn } from '../hooks/useCheckIn';
+import { useInterstitial } from '../hooks/useInterstitial';
 import { useProfile } from '../hooks/useProfile';
 import { MAX_POST_MESSAGE_LENGTH, colors } from '../constants/theme';
 import { LocationSummary, NewBadge, TrailRating } from '../types';
@@ -34,6 +36,9 @@ export function CheckInScreen() {
   const [trails, setTrails] = useState<TrailRating[]>([]);
 
   const [newBadges, setNewBadges] = useState<NewBadge[]>([]);
+  const { shouldShowAfterCheckIn } = useInterstitial(profile?.id);
+  const [showAd, setShowAd] = useState(false); // the ad after every 5th check-in
+  const [adPending, setAdPending] = useState(false); // ad is due once the badges are closed
 
   // Trails belong to one place, so changing the place clears them
   function handleSelectLocation(next: LocationSummary | null) {
@@ -50,12 +55,24 @@ export function CheckInScreen() {
     setMessage('');
     setStars(0);
     setDifficulty(0);
-    if (badges.length > 0) setNewBadges(badges);
+    const adDue = await shouldShowAfterCheckIn();
+    if (badges.length > 0) {
+      setAdPending(adDue);
+      setNewBadges(badges);
+    } else if (adDue) setShowAd(true);
     else navigation.navigate('Feed');
   }
 
   function closeBadges() {
     setNewBadges([]);
+    if (adPending) {
+      setAdPending(false);
+      setShowAd(true);
+    } else navigation.navigate('Feed');
+  }
+
+  function closeAd() {
+    setShowAd(false);
     navigation.navigate('Feed');
   }
 
@@ -153,6 +170,7 @@ export function CheckInScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
       <BadgeEarnedSheet badges={newBadges} onContinue={closeBadges} />
+      <InterstitialAd visible={showAd} onClose={closeAd} />
     </SafeAreaView>
   );
 }
