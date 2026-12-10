@@ -130,6 +130,15 @@ export function useCheckIn(profileId: string | undefined) {
     setIsPosting(true);
     setError('');
     try {
+      // 0. One check-in per place per day. Ask first, so a refused check-in does
+      // not leave an uploaded photo behind (the database enforces it too).
+      const { data: already } = await supabase.rpc('checked_in_today', {
+        p_location_id: input.location.id,
+      });
+      if (already === true) {
+        throw new Error('You already checked in here today. Come back tomorrow!');
+      }
+
       // 1. Shrink the photo so it uploads fast and does not eat storage
       const small = await manipulateAsync(photo.uri, [{ resize: { width: CHECKIN_PHOTO_WIDTH } }], {
         compress: 0.8,

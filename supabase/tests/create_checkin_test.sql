@@ -83,6 +83,10 @@ BEGIN
       format($q$SELECT count(*) = 1 FROM public.posts
                 WHERE message = 'zz-b4a-1' AND user_id = %L AND location_id = %L
                   AND star_rating = 4 AND difficulty_rating = 3$q$, v_tu1, v_l1), 'TRUE',
+    'ROLE', 'admin', '',
+    'age the earlier check-ins so the one-a-day rule is not in the way',
+      $q$UPDATE public.posts SET created_at = created_at - interval '2 days' WHERE message LIKE 'zz-b4a-%' OR photo_url = 'https://example.invalid/blank.jpg'$q$, '',
+    'ROLE', 'u1', '',
     'a check-in with two trails saves (one approved, one my own pending)',
       format(v_call, v_l1, 'https://example.invalid/b.jpg', 'zz-b4a-2', 5, 4, v_t_two), '',
     'both trails were saved with their own ratings',
@@ -96,10 +100,18 @@ BEGIN
     'the trail averages updated (1 ride, 5.00 stars, 4.00 difficulty)',
       format($q$SELECT total_checkins = 1 AND avg_rating = 5.00 AND avg_difficulty = 4.00
                 FROM public.courses WHERE id = %L$q$, v_ca), 'TRUE',
+    'ROLE', 'admin', '',
+    'age the earlier check-ins so the one-a-day rule is not in the way',
+      $q$UPDATE public.posts SET created_at = created_at - interval '2 days' WHERE message LIKE 'zz-b4a-%' OR photo_url = 'https://example.invalid/blank.jpg'$q$, '',
+    'ROLE', 'u1', '',
     'a blank message is stored as empty',
       format(v_call, v_l1, 'https://example.invalid/blank.jpg', '   ', 3, 3, '[]'), '',
     'the blank message is really empty (NULL)',
       $q$SELECT message IS NULL FROM public.posts WHERE photo_url = 'https://example.invalid/blank.jpg'$q$, 'TRUE',
+    'ROLE', 'admin', '',
+    'age the earlier check-ins so the one-a-day rule is not in the way',
+      $q$UPDATE public.posts SET created_at = created_at - interval '2 days' WHERE message LIKE 'zz-b4a-%' OR photo_url = 'https://example.invalid/blank.jpg'$q$, '',
+    'ROLE', 'u1', '',
 
     -- ----- badges are linked to the check-in that earned them -----
     'the first check-in earned Asphalt level 1, linked to that post',
