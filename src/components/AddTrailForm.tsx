@@ -6,6 +6,7 @@ import { Course } from '../types';
 
 interface Props {
   courses: Course[]; // trails already listed at this place
+  initialName?: string; // pre-filled name (what was typed in the search box)
   isAdding: boolean;
   error: string;
   onType: () => void; // clears an old error
@@ -17,6 +18,7 @@ interface Props {
 // "Add it" form: a name box, the naming rules and hints about similar trails
 export function AddTrailForm({
   courses,
+  initialName = '',
   isAdding,
   error,
   onType,
@@ -24,7 +26,7 @@ export function AddTrailForm({
   onPickExisting,
   onCancel,
 }: Props) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const tidy = tidyTrailName(name);
   const similar = findSimilarTrails(name, courses);
   const isTaken = courses.some((c) => c.name.toLowerCase() === tidy.toLowerCase());

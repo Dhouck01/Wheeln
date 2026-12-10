@@ -22,6 +22,7 @@ export const MAX_COMMENT_LENGTH = 300; // matches the database limit
 export const MAX_TRAILS_PER_CHECKIN = 10; // matches the create_checkin database function
 export const MIN_TRAIL_NAME_LENGTH = 2; // matches the database limit
 export const MAX_TRAIL_NAME_LENGTH = 60; // matches the database limit
+export const TRAIL_SEARCH_MIN_TRAILS = 8; // the trail search box appears when a place has more trails than this
 export const PLACE_TRAILS_PREVIEW = 10; // trails shown on a place page before "Show all"
 export const MIN_PEOPLE_SEARCH_LENGTH = 2; // letters typed before searching for people
 export const MAX_DISPLAY_NAME_LENGTH = 40; // limit set by the app only

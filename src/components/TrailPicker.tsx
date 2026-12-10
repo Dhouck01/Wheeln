@@ -1,10 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AddTrailForm } from './AddTrailForm';
 import { RatingInput } from './RatingInput';
 import { useCourses } from '../hooks/useCourses';
-import { MAX_TRAILS_PER_CHECKIN, TRAIL_STATS_MIN_RIDES, colors } from '../constants/theme';
+import {
+  MAX_TRAILS_PER_CHECKIN,
+  TRAIL_SEARCH_MIN_TRAILS,
+  TRAIL_STATS_MIN_RIDES,
+  colors,
+} from '../constants/theme';
 import { Course, TrailRating } from '../types';
 
 interface Props {
@@ -28,6 +33,7 @@ export function TrailPicker({ locationId, selected, onChange, disabled = false }
   const { courses, isLoading, error, reload, addCourse, isAdding, addError, setAddError } =
     useCourses(locationId);
   const [showForm, setShowForm] = useState(false);
+  const [query, setQuery] = useState('');
   const isFull = selected.length >= MAX_TRAILS_PER_CHECKIN;
 
   // Adding a trail takes a moment. These let handleAdd see what is ticked now,
@@ -41,6 +47,11 @@ export function TrailPicker({ locationId, selected, onChange, disabled = false }
       isShown.current = false;
     };
   }, []);
+
+  // A different place means a fresh search
+  useEffect(() => {
+    setQuery('');
+  }, [locationId]);
 
   function select(courseId: string) {
     const current = latestSelected.current;
@@ -80,11 +91,48 @@ export function TrailPicker({ locationId, selected, onChange, disabled = false }
     );
   }
 
+  // The search box only appears for long lists. Trails you have ticked always
+  // stay in the list so you never lose one (or its ratings) while searching.
+  const showSearch = courses.length > TRAIL_SEARCH_MIN_TRAILS;
+  const search = showSearch ? query.trim().toLowerCase() : '';
+  const visible =
+    search === ''
+      ? courses
+      : courses.filter(
+          (c) =>
+            c.name.toLowerCase().includes(search) || selected.some((t) => t.courseId === c.id)
+        );
+  const noMatch = search !== '' && !visible.some((c) => c.name.toLowerCase().includes(search));
+
   return (
     <View pointerEvents={disabled ? 'none' : 'auto'}>
       {courses.length === 0 && <Text style={styles.empty}>No trails listed here yet.</Text>}
 
-      {courses.map((course) => {
+      {showSearch && (
+        <View style={styles.searchBox}>
+          <Ionicons name="search" size={18} color={colors.inactive} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search trails"
+            placeholderTextColor={colors.inactive}
+            value={query}
+            onChangeText={setQuery}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="search"
+            accessibilityLabel="Search trails"
+          />
+          {query !== '' && (
+            <TouchableOpacity onPress={() => setQuery('')} accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={20} color={colors.inactive} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {noMatch && <Text style={styles.empty}>No trail matches "{query.trim()}".</Text>}
+
+      {visible.map((course) => {
         const picked = selected.find((t) => t.courseId === course.id);
         return (
           <View key={course.id} style={[styles.row, picked && styles.rowPicked]}>
@@ -138,6 +186,7 @@ export function TrailPicker({ locationId, selected, onChange, disabled = false }
       {showForm ? (
         <AddTrailForm
           courses={courses}
+          initialName={showSearch ? query.trim() : ''}
           isAdding={isAdding}
           error={addError}
           onType={() => setAddError('')}
@@ -177,6 +226,17 @@ const styles = StyleSheet.create({
   pending: { color: colors.accent, fontSize: 12, fontWeight: '700', marginTop: 2 },
   ratings: { marginTop: 6, marginLeft: 34 },
   empty: { color: colors.textMuted, fontSize: 14, marginBottom: 6 },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    marginBottom: 8,
+  },
+  searchInput: { flex: 1, color: colors.text, fontSize: 16, paddingVertical: 10, marginLeft: 8 },
   error: { color: colors.error, fontSize: 14 },
   addLink: { color: colors.accent, fontSize: 14, fontWeight: '700', paddingVertical: 8 },
 });
