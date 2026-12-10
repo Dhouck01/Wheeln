@@ -36,6 +36,10 @@ Things to finish before public launch. Tick a box (`[x]`) when done.
 - [ ] Update the privacy page: Google AdMob and RevenueCat, and what they collect
 - [ ] Use test ads and sandbox purchases only until launch
 
+## Events
+- [ ] Privacy page: say the camera is used only to scan event QR codes (nothing is saved)
+- [ ] Event badge artwork (badges are plain hexagons for now)
+
 ## Before the organizer portal opens
 - [ ] Turn Supabase email confirmation ON
 - [ ] Stop featured events exposing `organizer_email` and Stripe ids

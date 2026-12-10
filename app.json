@@ -26,6 +26,12 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Wheeln needs your camera so you can scan an event's QR code to check in."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

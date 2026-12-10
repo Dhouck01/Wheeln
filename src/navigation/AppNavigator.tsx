@@ -15,6 +15,7 @@ import { LocationDetailScreen } from '../screens/LocationDetailScreen';
 import { PublicProfileScreen } from '../screens/PublicProfileScreen';
 import { SavedPlacesScreen } from '../screens/SavedPlacesScreen';
 import { SubscribeScreen } from '../screens/SubscribeScreen';
+import { ScanEventScreen } from '../screens/ScanEventScreen';
 import { SuggestPlaceScreen } from '../screens/SuggestPlaceScreen';
 import { TabNavigator } from './TabNavigator';
 import { colors } from '../constants/theme';
@@ -60,6 +61,7 @@ export function AppNavigator() {
           <Stack.Screen name="SuggestPlace" component={SuggestPlaceScreen} options={{ title: 'Suggest a place' }} />
           <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={{ title: 'Places I want to go' }} />
           <Stack.Screen name="Subscribe" component={SubscribeScreen} options={{ title: 'Remove ads' }} />
+          <Stack.Screen name="ScanEvent" component={ScanEventScreen} options={{ title: 'Scan event QR' }} />
         </Stack.Navigator>
       ) : (
         <AuthScreen />

@@ -17,6 +17,7 @@
     "@supabase/supabase-js": "^2.43.4",
     "date-fns": "^4.4.0",
     "expo": "^58.0.0",
+    "expo-camera": "~58.0.14",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-splash-screen": "~58.0.15",

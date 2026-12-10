@@ -21,6 +21,7 @@ import { TrailPicker } from '../components/TrailPicker';
 import { useCheckIn } from '../hooks/useCheckIn';
 import { useInterstitial } from '../hooks/useInterstitial';
 import { useProfile } from '../hooks/useProfile';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { MAX_POST_MESSAGE_LENGTH, colors } from '../constants/theme';
 import { LocationSummary, NewBadge, TrailRating } from '../types';
 
@@ -86,6 +87,15 @@ export function CheckInScreen() {
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.pageTitle}>Check In</Text>
+
+          <TouchableOpacity
+            style={styles.eventButton}
+            onPress={() => navigation.navigate('ScanEvent')}
+            accessibilityLabel="Scan an event QR code"
+          >
+            <Ionicons name="qr-code-outline" size={22} color={colors.accent} />
+            <Text style={styles.eventButtonText}>At an event? Scan its QR code</Text>
+          </TouchableOpacity>
 
           <Text style={styles.sectionTitle}>1. Where are you?</Text>
           <LocationPicker
@@ -180,6 +190,18 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
   pageTitle: { color: colors.text, fontSize: 28, fontWeight: '900', marginBottom: 8 },
+  eventButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 8,
+  },
+  eventButtonText: { color: colors.text, fontSize: 15, fontWeight: '700', marginLeft: 10 },
   sectionTitle: { color: colors.accent, fontSize: 14, fontWeight: '800', marginTop: 20, marginBottom: 8 },
   photo: { width: '100%', aspectRatio: 1, borderRadius: 12, backgroundColor: colors.card },
   link: { color: colors.accent, fontSize: 14, fontWeight: '700', textAlign: 'center', marginTop: 10 },

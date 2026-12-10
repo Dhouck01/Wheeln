@@ -251,6 +251,7 @@ export type RootStackParamList = {
   SuggestPlace: undefined;
   SavedPlaces: undefined;
   Subscribe: undefined;
+  ScanEvent: undefined;
 };
 
 // A person's subscription status (matches the database)
